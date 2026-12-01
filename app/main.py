@@ -1,31 +1,41 @@
 from app.rag_api import router as rag_router
+from app.admin_schema import SECTION_SCHEMA, validate_section
+from app.config import (
+    ADMIN_PASS,
+    ADMIN_USER,
+    ADMIN_PASSWORD_IS_DEFAULT,
+    DATA_DIR,
+    BASE_DIR as PROJECT_BASE_DIR,
+    ollama_status,
+)
 from pydantic import BaseModel
 from typing import Optional
 from fastapi import FastAPI, Request, Form, HTTPException, Depends, Query
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from pathlib import Path
 from datetime import datetime
 import json
+import logging
 import os
 import secrets
 import shutil
 
 
 BASE_DIR = Path(__file__).resolve().parent
-DATA_PATH = BASE_DIR.parent / "data" / "site_content.json"
-QUESTION_LOGS_PATH = BASE_DIR.parent / "data" / "question_logs.json"
+DATA_PATH = DATA_DIR / "site_content.json"
+QUESTION_LOGS_PATH = DATA_DIR / "question_logs.json"
 
+logger = logging.getLogger("kaf")
 
 app = FastAPI(title="KAF Project Demo")
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 
 security = HTTPBasic()
-ADMIN_USER = os.getenv("ADMIN_USER", "admin")
-ADMIN_PASS = os.getenv("ADMIN_PASS", "changeme")
+
 
 
 def check_admin(creds: HTTPBasicCredentials = Depends(security)):
@@ -336,6 +346,35 @@ async def post_contacts(
     subject: str = Form(None),
     message: str = Form(None)
 ):
+    errors = []
+
+    name = (name or "").strip()
+    email = (email or "").strip()
+    subject = (subject or "").strip()
+    message = (message or "").strip()
+
+    if not name:
+        errors.append("Вкажіть, будь ласка, ім'я.")
+    if not email or "@" not in email:
+        errors.append("Вкажіть коректну електронну пошту.")
+    if not message:
+        errors.append("Напишіть, будь ласка, повідомлення.")
+
+    form_data = {
+        "name": name,
+        "email": email,
+        "subject": subject,
+        "message": message,
+    }
+
+    if errors:
+        return render_template(
+            "contacts.html",
+            request,
+            form_error=" ".join(errors),
+            form_data=form_data,
+        )
+
     ensure_data_folder()
     submissions_path = DATA_PATH.parent / "contact_submissions.json"
     submissions = []
@@ -347,20 +386,20 @@ async def post_contacts(
     except Exception:
         submissions = []
 
-    submission = {
-        "name": name or "",
-        "email": email or "",
-        "subject": subject or "",
-        "message": message or "",
-        "timestamp": datetime.now().isoformat()
-    }
+    submission = dict(form_data)
+    submission["timestamp"] = datetime.now().isoformat()
 
     submissions.append(submission)
 
     with open(submissions_path, "w", encoding="utf-8") as f:
         json.dump(submissions, f, ensure_ascii=False, indent=2)
 
-    return render_template("contacts.html", request, saved=True, form_data=submission)
+    return render_template(
+        "contacts.html",
+        request,
+        saved=True,
+        form_data=form_data,
+    )
 
 
 @app.get("/news", response_class=HTMLResponse, name="news")
@@ -375,14 +414,11 @@ async def news(request: Request, q: str = Query("", alias="q")):
             if ql in n.get("title", "").lower() or ql in n.get("body", "").lower()
         ]
 
-    return templates.TemplateResponse(
+    return render_template(
         "news.html",
-        {
-            "request": request,
-            "content": content,
-            "news_list": news_list,
-            "query": q
-        }
+        request,
+        news_list=news_list,
+        query=q,
     )
 
 
@@ -411,33 +447,331 @@ async def internships(request: Request):
     return render_template("internships.html", request)
 
 
+class AskPayload(BaseModel):
+    question: str
+    url: Optional[str] = None
+    title: Optional[str] = None
+
+
+def keyword_answer(
+    question: str,
+    url: Optional[str] = None,
+    title: Optional[str] = None,
+    save_log: bool = True,
+) -> dict:
+    """Keyword-пошук відповіді по data/site_content.json.
+
+    Використовується маршрутом /ask і як fallback для /ask-rag,
+    якщо локальна LLM недоступна.
+    """
+
+    q = (question or "").strip()
+    if not q:
+        return {
+            "answer": "Напишіть, будь ласка, коротке питання.",
+            "source": "validation",
+            "status": "validation",
+        }
+
+    content = load_site_content()
+
+    checks = (
+        ("faq", search_faq, content.get("faq", []), None),
+        ("contacts", search_contacts, content.get("contacts", {}), None),
+        ("programs", search_programs, content.get("programs", []), None),
+        (
+            "admission",
+            search_section_dict,
+            content.get("admission", {}),
+            (
+                "admission",
+                "Інформація про вступ доступна у розділі «Абітурієнту».",
+            ),
+        ),
+        (
+            "internships",
+            search_section_dict,
+            content.get("internships", {}),
+            (
+                "internships",
+                "Інформація про стажування доступна у розділі «Практики та стажування».",
+            ),
+        ),
+        (
+            "science",
+            search_section_dict,
+            content.get("science", {}),
+            (
+                "science",
+                "Інформація про наукову діяльність доступна у розділі «Наука».",
+            ),
+        ),
+        (
+            "schedule",
+            search_section_dict,
+            content.get("schedule", {}),
+            (
+                "schedule",
+                "Інформація про розклад доступна у розділі «Розклад».",
+            ),
+        ),
+        ("news", search_news, content.get("news", []), None),
+    )
+
+    for _, func, data, extra in checks:
+        if extra is None:
+            answer, source = func(q, data)
+        else:
+            answer, source = func(q, data, extra[0], extra[1])
+
+        if answer:
+            if save_log:
+                save_question_log(q, url, title, source, "found")
+            return {"answer": answer, "source": source, "status": "found"}
+
+    fallback_answer = content.get("assistant", {}).get(
+        "fallback_answer",
+        "Я поки не знайшов точної відповіді у локальній базі сайту. "
+        "Спробуйте уточнити запит.",
+    )
+
+    if save_log:
+        save_question_log(q, url, title, "fallback", "not_found")
+
+    return {"answer": fallback_answer, "source": "fallback", "status": "not_found"}
+
+
+@app.post("/ask", response_class=JSONResponse, name="ask")
+async def ask_endpoint(payload: AskPayload):
+    return JSONResponse(keyword_answer(payload.question, payload.url, payload.title))
+
+
+# --- Загальний пошук по сайту ---------------------------------------------
+
+STATIC_PAGE_INDEX = (
+    {"title": "Освітні програми", "route": "programs",
+     "text": "освітні програми бакалавр магістр спеціальність системний аналіз штучний інтелект навчання"},
+    {"title": "Наукова діяльність", "route": "science",
+     "text": "наука дослідження конференції публікації проєкти наукова робота"},
+    {"title": "Новини кафедри", "route": "news",
+     "text": "новини події оголошення анонси конференції"},
+    {"title": "Абітурієнту", "route": "abiturients",
+     "text": "вступ абітурієнт документи вступні випробування навчання контракт бюджет гуртожиток"},
+    {"title": "Контакти кафедри", "route": "contacts",
+     "text": "контакти адреса телефон пошта графік прийому карта"},
+    {"title": "Розклад занять", "route": "schedule",
+     "text": "розклад пари заняття консультації екзамени сесія аудиторії"},
+    {"title": "Практики та стажування", "route": "internships",
+     "text": "практика стажування кар'єра партнери можливості напрями"},
+)
+
+
+def search_site(query: str, limit: int = 20) -> list[dict]:
+    """Пошук по структурованих даних сайту + службові сторінки."""
+
+    q = (query or "").strip().lower()
+    if not q:
+        return []
+
+    content = load_site_content()
+    results: list[dict] = []
+    seen: set[tuple[str, str]] = set()
+
+    def add(category: str, title: str, url: str, text: str) -> None:
+        text = normalize_text(text).strip()
+        if not text and not title:
+            return
+
+        haystack = f"{title}\n{text}".lower()
+        if q not in haystack:
+            return
+
+        key = (title, url)
+        if key in seen:
+            return
+        seen.add(key)
+
+        position = text.lower().find(q)
+        if position < 0:
+            snippet = text[:160]
+        else:
+            start = max(0, position - 60)
+            snippet = ("…" if start > 0 else "") + text[start:start + 180]
+
+        results.append(
+            {
+                "category": category,
+                "title": title,
+                "url": url,
+                "text": text,
+                "snippet": snippet.strip() + ("…" if len(text) > 180 else ""),
+                "in_title": q in title.lower(),
+            }
+        )
+
+    add("Оголошення", "Оголошення сайту", "/", content.get("announcement", ""))
+
+    for item in content.get("news", []):
+        add(
+            "Новина",
+            item.get("title", "Новина"),
+            "/news",
+            f"{item.get('date', '')} {item.get('body', '')}",
+        )
+
+    for item in content.get("programs", []):
+        add(
+            "Програма",
+            item.get("title", "Освітня програма"),
+            "/programs",
+            f"{item.get('level', '')} {item.get('description', '')} "
+            f"{' '.join(item.get('keywords', []))}",
+        )
+
+    for item in content.get("faq", []):
+        add(
+            "FAQ",
+            item.get("q", "Питання"),
+            "/?assistant=1",
+            f"{item.get('q', '')} {item.get('a', '')}",
+        )
+
+    for key, route, category in (
+        ("admission", "/abiturients", "Вступ"),
+        ("internships", "/internships", "Практики"),
+        ("science", "/science", "Наука"),
+        ("schedule", "/schedule", "Розклад"),
+    ):
+        section = content.get(key)
+        if isinstance(section, dict):
+            add(category, section.get("summary", category), route, section)
+
+    contacts = content.get("contacts", {})
+    if isinstance(contacts, dict):
+        add(
+            "Контакти",
+            contacts.get("department_name", "Контакти кафедри"),
+            "/contacts",
+            contacts,
+        )
+
+    for page in STATIC_PAGE_INDEX:
+        add("Сторінка", page["title"], f"/{page['route']}" if page["route"] != "home" else "/", page["text"])
+
+    results.sort(key=lambda item: (not item["in_title"], item["category"]))
+    return results[:limit]
+
+
 @app.get("/search", response_class=HTMLResponse, name="search")
 async def search(request: Request, q: str = Query("", alias="q")):
-    return await news(request, q)
+    results = search_site(q)
+    return render_template(
+        "search.html",
+        request,
+        query=q.strip(),
+        results=results,
+    )
+
+
+# --- Адміністративна панель -------------------------------------------------
+
+def _admin_context(request: Request, **extra) -> dict:
+    content = load_site_content()
+    ctx = {
+        "request": request,
+        "content": content,
+        "content_json": json.dumps(content, ensure_ascii=False, indent=2),
+        "sections": SECTION_SCHEMA,
+        "saved": False,
+        "message": None,
+        "error": None,
+        "active": "announcement",
+        "admin_password_is_default": ADMIN_PASSWORD_IS_DEFAULT,
+    }
+    ctx.update(extra)
+    return ctx
+
+
+def admin_response(request: Request, **extra):
+    """TemplateResponse для адмінки у синтаксисі Starlette 1.x."""
+    return templates.TemplateResponse(
+        request=request,
+        name="admin.html",
+        context=_admin_context(request, **extra),
+    )
 
 
 @app.get("/admin", response_class=HTMLResponse, name="admin")
 def admin_page(request: Request, ok: bool = Depends(check_admin)):
+    return admin_response(request)
+
+
+@app.post("/admin/save-section", response_class=HTMLResponse, name="admin_save_section")
+def admin_save_section(
+    request: Request,
+    section: str = Form(...),
+    data: str = Form(...),
+    active: str = Form(""),
+    ok: bool = Depends(check_admin),
+):
+    """Зберігає один розділ сховища знань (структурний редактор)."""
+
+    try:
+        payload = json.loads(data)
+    except Exception as exc:
+        return admin_response(
+            request,
+            error=f"Некоректні дані форми: {exc}",
+            active=active or section,
+        )
+
+    valid, message = validate_section(section, payload)
+    if not valid:
+        return admin_response(request, error=message, active=active or section)
+
     content = load_site_content()
-    pretty = json.dumps(content, ensure_ascii=False, indent=2)
-    return templates.TemplateResponse(
-        "admin.html",
-        {
-            "request": request,
-            "content_json": pretty,
-            "saved": False
-        }
+    ensure_data_folder()
+    backup_content()
+    content[section] = payload
+
+    try:
+        with open(DATA_PATH, "w", encoding="utf-8") as f:
+            json.dump(content, f, ensure_ascii=False, indent=2)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Не вдалося зберегти: {exc}")
+
+    from app.admin_schema import schema_by_key
+
+    section_schema = schema_by_key(section) or {}
+    title = section_schema.get("title", section)
+
+    return admin_response(
+        request,
+        saved=True,
+        message=f"Розділ «{title}» збережено.",
+        active=active or section,
     )
 
 
 @app.post("/admin/save", response_class=HTMLResponse, name="admin_save")
-def admin_save(request: Request, json_text: str = Form(...), ok: bool = Depends(check_admin)):
+def admin_save(
+    request: Request,
+    json_text: str = Form(None),
+    content: str = Form(None),
+    ok: bool = Depends(check_admin),
+):
+    """Збереження повного JSON (вкладка «Для досвідчених»)."""
+
+    raw = json_text if json_text is not None else content
+
     try:
-        parsed = json.loads(json_text)
+        parsed = json.loads(raw or "")
         if not isinstance(parsed, dict):
-            raise ValueError("Root JSON must be an object (dictionary).")
-    except Exception as e:
-        raise HTTPException(status_code=400, detail=f"Invalid JSON: {e}")
+            raise ValueError("Кореневий JSON має бути об'єктом.")
+    except Exception as exc:
+        return admin_response(
+            request, error=f"Некоректний JSON: {exc}", active="raw"
+        )
 
     ensure_data_folder()
     backup_content()
@@ -445,92 +779,96 @@ def admin_save(request: Request, json_text: str = Form(...), ok: bool = Depends(
     with open(DATA_PATH, "w", encoding="utf-8") as f:
         json.dump(parsed, f, ensure_ascii=False, indent=2)
 
-    pretty = json.dumps(parsed, ensure_ascii=False, indent=2)
-    return templates.TemplateResponse(
-        "admin.html",
-        {
-            "request": request,
-            "content_json": pretty,
-            "saved": True
-        }
+    return admin_response(
+        request,
+        saved=True,
+        message="Повний JSON збережено.",
+        active="raw",
     )
 
 
-class AskPayload(BaseModel):
-    question: str
-    url: Optional[str] = None
-    title: Optional[str] = None
+@app.post("/admin/reindex", response_class=HTMLResponse, name="admin_reindex")
+def admin_reindex(request: Request, ok: bool = Depends(check_admin)):
+    """Перебудова індексу асистента після правок контенту."""
 
+    try:
+        from reindex import reindex
 
-@app.post("/ask", response_class=JSONResponse, name="ask")
-async def ask_endpoint(payload: AskPayload):
-    q = (payload.question or "").strip()
-    if not q:
-        return {
-            "answer": "Напишіть, будь ласка, коротке питання.",
-            "source": "validation"
-        }
-
-    content = load_site_content()
-
-    answer, source = search_faq(q, content.get("faq", []))
-    if answer:
-        save_question_log(q, payload.url, payload.title, source, "found")
-        return {"answer": answer, "source": source}
-
-    answer, source = search_contacts(q, content.get("contacts", {}))
-    if answer:
-        save_question_log(q, payload.url, payload.title, source, "found")
-        return {"answer": answer, "source": source}
-
-    answer, source = search_programs(q, content.get("programs", []))
-    if answer:
-        save_question_log(q, payload.url, payload.title, source, "found")
-        return {"answer": answer, "source": source}
-
-    answer, source = search_section_dict(
-        q,
-        content.get("admission", {}),
-        "admission",
-        "Інформація про вступ доступна у розділі «Абітурієнту»."
-    )
-    if answer:
-        save_question_log(q, payload.url, payload.title, source, "found")
-        return {"answer": answer, "source": source}
-
-    answer, source = search_section_dict(
-        q,
-        content.get("internships", {}),
-        "internships",
-        "Інформація про стажування доступна у розділі «Практики та стажування»."
-    )
-    if answer:
-        save_question_log(q, payload.url, payload.title, source, "found")
-        return {"answer": answer, "source": source}
-
-    answer, source = search_section_dict(
-        q,
-        content.get("science", {}),
-        "science",
-        "Інформація про наукову діяльність доступна у розділі «Наука»."
-    )
-    if answer:
-        save_question_log(q, payload.url, payload.title, source, "found")
-        return {"answer": answer, "source": source}
-
-    answer, source = search_news(q, content.get("news", []))
-    if answer:
-        save_question_log(q, payload.url, payload.title, source, "found")
-        return {"answer": answer, "source": source}
-
-    fallback_answer = (
-        content.get("assistant", {}).get(
-            "fallback_answer",
-            "Я поки не знайшов точної відповіді у локальній базі сайту. Спробуйте уточнити запит."
+        stats = reindex()
+    except Exception as exc:
+        return admin_response(
+            request,
+            error=f"Не вдалося оновити індекс: {exc}",
+            active="index",
         )
+
+    return admin_response(
+        request,
+        saved=True,
+        message=(
+            f"Індекс асистента оновлено: {stats['total_records']} записів "
+            f"(з сайту: {stats['site_records']}), "
+            f"{stats['elapsed_seconds']} с."
+        ),
+        active="index",
     )
 
-    save_question_log(q, payload.url, payload.title, "fallback", "not_found")
-    return {"answer": fallback_answer, "source": "fallback"}
+
+# --- Стан системи -----------------------------------------------------------
+
+@app.get("/health", name="health")
+def health():
+    """Перевірка готовності: дані, база знань, Ollama."""
+
+    data_file = DATA_DIR / "site_content.json"
+    knowledge_file = PROJECT_BASE_DIR / "data" / "knowledge_documents.jsonl"
+    bm25_file = PROJECT_BASE_DIR / "data" / "bm25_index.json"
+    embeddings_file = PROJECT_BASE_DIR / "data" / "embeddings.json"
+
+    data_ok = False
+    data_sections = 0
+    if data_file.exists():
+        try:
+            with open(data_file, "r", encoding="utf-8") as f:
+                parsed = json.load(f)
+            data_ok = isinstance(parsed, dict)
+            data_sections = len(parsed) if data_ok else 0
+        except Exception:
+            data_ok = False
+
+    checks = {
+        "data": {"ok": data_ok, "sections": data_sections},
+        "knowledge": {"ok": knowledge_file.exists(), "documents": knowledge_file},
+        "bm25_index": {"ok": bm25_file.exists()},
+        "embeddings": {"ok": embeddings_file.exists()},
+        "ollama": ollama_status(),
+    }
+    checks["knowledge"]["documents"] = str(checks["knowledge"]["documents"])
+
+    ready = (
+        checks["data"]["ok"]
+        and checks["knowledge"]["ok"]
+        and checks["bm25_index"]["ok"]
+        and checks["embeddings"]["ok"]
+    )
+
+    return {
+        "status": "ready" if ready else "degraded",
+        "ready": ready,
+        "checks": checks,
+        "admin_password_is_default": ADMIN_PASSWORD_IS_DEFAULT,
+    }
+
+
+@app.on_event("startup")
+def _startup_warnings():
+    if ADMIN_PASSWORD_IS_DEFAULT:
+        logger.warning(
+            "ADMIN_PASS не задано — використовуються типові облікові дані "
+            "admin/changeme. Задайте ADMIN_USER і ADMIN_PASS у середовищі "
+            "перед публічним розгортанням."
+        )
+
 
 app.include_router(rag_router)
+

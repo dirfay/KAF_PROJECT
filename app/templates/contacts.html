@@ -139,6 +139,62 @@
 		</div>
 	</section>
 
+	<section class="contacts-section" aria-labelledby="contact-form-heading">
+		<div class="contacts-section-header">
+			<p class="contacts-section-kicker">Повідомлення</p>
+			<h2 id="contact-form-heading">Написати кафедрі</h2>
+			<p>
+				Залиште повідомлення — адміністратор сайту побачить його
+				у файлі <code>data/contact_submissions.json</code>.
+			</p>
+		</div>
+
+		{% if saved %}
+		<div class="admin-alert admin-alert-success" role="status">
+			<strong>Успішно:</strong>
+			<span>Повідомлення надіслано. Дякуємо!</span>
+		</div>
+		{% endif %}
+
+		{% if form_error %}
+		<div class="admin-alert admin-alert-error" role="alert">
+			<strong>Помилка:</strong>
+			<span>{{ form_error }}</span>
+		</div>
+		{% endif %}
+
+		<form class="contacts-form" method="post" action="{{ url_for('post_contacts') }}">
+			<div class="contacts-form-row">
+				<div class="contacts-form-field">
+					<label for="contact-name">Ім'я *</label>
+					<input id="contact-name" name="name" type="text" required
+						value="{{ form_data.name if form_data is defined and form_data.name else '' }}" />
+				</div>
+
+				<div class="contacts-form-field">
+					<label for="contact-email">Електронна пошта *</label>
+					<input id="contact-email" name="email" type="email" required
+						value="{{ form_data.email if form_data is defined and form_data.email else '' }}" />
+				</div>
+			</div>
+
+			<div class="contacts-form-field">
+				<label for="contact-subject">Тема</label>
+				<input id="contact-subject" name="subject" type="text"
+					value="{{ form_data.subject if form_data is defined and form_data.subject else '' }}" />
+			</div>
+
+			<div class="contacts-form-field">
+				<label for="contact-message">Повідомлення *</label>
+				<textarea id="contact-message" name="message" rows="6" required>{{ form_data.message if form_data is defined and form_data.message else '' }}</textarea>
+			</div>
+
+			<div class="contacts-form-actions">
+				<button type="submit" class="btn">Надіслати повідомлення</button>
+			</div>
+		</form>
+	</section>
+
 	<section class="contacts-section" aria-labelledby="location-heading">
 		<div class="contacts-section-header">
 			<p class="contacts-section-kicker">Розташування</p>
@@ -158,14 +214,15 @@
 						<span class="contacts-map-pin-text">Кафедра СШІАД ТНТУ</span>
 					</div>
 
+					{% set map_query = contacts.map_query if contacts.map_query is defined and contacts.map_query else "Тернопіль, вул. Руська, 56, ТНТУ" %}
 					<iframe title="Карта розташування кафедри"
-						src="https://www.google.com/maps?q=Тернопіль,%20вул.%20Руська,%2056,%20ТНТУ&z=18&output=embed"
+						src="https://www.google.com/maps?q={{ map_query | urlencode }}&z=18&output=embed"
 						loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen>
 					</iframe>
 				</div>
 
 				<p class="contacts-map-hint">
-					ТНТУ, вул. Руська, 56, корпус 2, к.62
+					{{ address_text }}
 				</p>
 			</div>
 

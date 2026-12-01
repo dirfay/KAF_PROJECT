@@ -43,6 +43,7 @@
 				<li class="nav-item"><a href="{{ url_for('science') }}">Наука</a></li>
 				<li class="nav-item"><a href="{{ url_for('news') }}">Новини</a></li>
 				<li class="nav-item"><a href="{{ url_for('abiturients') }}">Абітурієнту</a></li>
+				<li class="nav-item"><a href="{{ url_for('schedule') }}">Розклад</a></li>
 				<li class="nav-item"><a href="{{ url_for('contacts') }}">Контакти</a></li>
 			</ul>
 		</div>
@@ -78,28 +79,41 @@
 		</main>
 
 		<aside class="sidebar" role="complementary" aria-label="Бічні посилання">
+			{% set side_contacts = content.contacts if content is defined and content.contacts is defined else {} %}
 			<div class="widget">
 				<h3>Швидкі посилання</h3>
 				<ul>
 					<li><a href="{{ url_for('programs') }}">Програми навчання</a></li>
+					<li><a href="{{ url_for('schedule') }}">Розклад занять</a></li>
 					<li><a href="{{ url_for('news') }}">Останні новини</a></li>
 					<li><a href="{{ url_for('contacts') }}">Контакти</a></li>
-					<li><a href="#">Графіки навчального процесу (PDF)</a></li>
+					<li>
+						<a href="https://kaf-ai.tntu.edu.ua/hrafiky-navchalnoho-protsesu/"
+							target="_blank" rel="noopener">Графіки навчального процесу (PDF)</a>
+					</li>
 				</ul>
 			</div>
 
 			<div class="widget">
 				<h3>Контакт</h3>
 				<address>
-					ТНТУ, вул. Руська, 56, корпус 2, к.62<br />
-					Тел.: <a href="tel:+380931991085">+38 (093) 199-10-85</a><br />
-					Email: <a href="mailto:kaf_ai@tntu.edu.ua">kaf_ai@tntu.edu.ua</a>
+					{{ side_contacts.address if side_contacts.address is defined else "ТНТУ, вул. Руська, 56, корпус 2, к.62" }}<br />
+					Тел.:
+					<a href="tel:{{ side_contacts.phone if side_contacts.phone is defined else '+380931991085' }}">
+						{{ side_contacts.phone if side_contacts.phone is defined else "+380931991085" }}
+					</a><br />
+					Email:
+					<a href="mailto:{{ side_contacts.email if side_contacts.email is defined else 'kaf_ai@tntu.edu.ua' }}">
+						{{ side_contacts.email if side_contacts.email is defined else "kaf_ai@tntu.edu.ua" }}
+					</a>
 				</address>
 			</div>
 
 			<div class="widget">
 				<h3>Графік прийому</h3>
-				<p>Понеділок — П'ятниця: 10:00 — 12:00</p>
+				<p>
+					{{ side_contacts.office_hours if side_contacts.office_hours is defined else "Понеділок — П'ятниця: 10:00 — 12:00" }}
+				</p>
 			</div>
 		</aside>
 	</div>
@@ -124,8 +138,16 @@
 
 			<div class="footer-col">
 				<h4>Контакти</h4>
-				<p>Адреса: м. Тернопіль, вул. Руська, 56</p>
-				<p>Email: <a href="mailto:kaf_ai@tntu.edu.ua">kaf_ai@tntu.edu.ua</a></p>
+				{% set foot_contacts = content.contacts if content is defined and content.contacts is defined else {} %}
+				<p>
+					Адреса: {{ foot_contacts.address if foot_contacts.address is defined else "м. Тернопіль, вул. Руська, 56" }}
+				</p>
+				<p>
+					Email:
+					<a href="mailto:{{ foot_contacts.email if foot_contacts.email is defined else 'kaf_ai@tntu.edu.ua' }}">
+						{{ foot_contacts.email if foot_contacts.email is defined else "kaf_ai@tntu.edu.ua" }}
+					</a>
+				</p>
 			</div>
 		</div>
 
@@ -151,6 +173,9 @@
 		</div>
 	</div>
 
+	<script>
+		window.KAF_ASSISTANT_CONFIG = {{ (content.assistant if content is defined and content.assistant is defined else {}) | tojson }};
+	</script>
 	<script src="{{ url_for('static', path='js/assistant.js') }}"></script>
 
 </body>

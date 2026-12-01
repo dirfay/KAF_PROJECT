@@ -6,6 +6,12 @@ from typing import Any
 
 import requests
 
+from app.config import (
+    DEFAULT_OLLAMA_MODEL,
+    OLLAMA_CHAT_URL,
+    OLLAMA_TIMEOUT,
+    detect_ollama_model,
+)
 from retrieval_pipeline import (
     build_context,
     format_sources,
@@ -13,10 +19,10 @@ from retrieval_pipeline import (
 )
 
 
-OLLAMA_URL = "http://localhost:11434/api/chat"
-MODEL_NAME = "qwen3:4b-instruct"
+OLLAMA_URL = OLLAMA_CHAT_URL
+MODEL_NAME = detect_ollama_model() or DEFAULT_OLLAMA_MODEL
 
-REQUEST_TIMEOUT = 300
+REQUEST_TIMEOUT = OLLAMA_TIMEOUT
 
 RAG_CONTEXT_CHUNKS = 2
 

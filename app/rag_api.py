@@ -1,4 +1,4 @@
-﻿from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from rag import answer_with_rag
@@ -30,19 +30,29 @@ def ask_rag(payload: AskRagPayload):
             top_k=5
         )
     except Exception as exc:
-        return {
+        result = {
             "success": False,
-            "answer": "Не вдалося отримати відповідь від RAG-асистента.",
-            "source": "error",
-            "error": str(exc)
+            "error": str(exc),
+            "sources": [],
         }
 
     if not result.get("success"):
+        # Fallback: локальний keyword-пошук по site_content.json.
+        # Якщо LLM або індекс недоступні, відвідувач все одно отримує
+        # коректну відповідь із бази сайту, а не помилку.
+        from app.main import keyword_answer
+
+        fallback = keyword_answer(question, payload.url, payload.title)
+
         return {
-            "success": False,
-            "answer": "Не вдалося сформувати відповідь.",
-            "source": "error",
-            "error": result.get("error", "Невідома помилка.")
+            "success": True,
+            "fallback": True,
+            "answer": fallback.get("answer", ""),
+            "source": fallback.get("source", "local"),
+            "sources": [],
+            "model": result.get("model"),
+            "retrieval_method": "keyword_fallback",
+            "error": result.get("error"),
         }
 
     sources = result.get("sources", [])

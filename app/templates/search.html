@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Пошук — Кафедра СШІАД ТНТУ{% endblock %}
+{% block meta_description %}Пошук по сторінках, новинам, освітніх програмах, відповідях та контактам кафедри.{% endblock %}
+
+{% block content %}
+<article class="search-page">
+	<section class="page-intro">
+		<p class="page-kicker">Пошук по сайту</p>
+		<h1>Результати пошуку</h1>
+
+		<form method="get" action="{{ url_for('search') }}" class="search-page-form" role="search">
+			<label for="search-q" class="visually-hidden">Пошук по сайту</label>
+			<input id="search-q" name="q" type="search" value="{{ query }}"
+				placeholder="Наприклад: розклад, вступ, контакти..." required />
+			<button type="submit" class="btn">Знайти</button>
+		</form>
+	</section>
+
+	<section class="search-results">
+		{% if query %}
+		<p class="search-results-count">
+			{% if results %}
+			Знайдено: {{ results | length }}
+			{% else %}
+			За запитом «{{ query }}» нічого не знайдено.
+			{% endif %}
+		</p>
+		{% endif %}
+
+		{% if results %}
+		<ul class="search-results-list">
+			{% for item in results %}
+			<li class="search-result-item">
+				<span class="search-result-category">{{ item.category }}</span>
+				<a class="search-result-title" href="{{ item.url }}">{{ item.title }}</a>
+				<p class="search-result-snippet">{{ item.snippet }}</p>
+			</li>
+			{% endfor %}
+		</ul>
+		{% elif query %}
+		<div class="home-empty-card">
+			<p>
+				Спробуйте інше слово або поставте питання інтелектуальному асистенту
+				(кнопка робота у нижньому куті).
+			</p>
+		</div>
+		{% endif %}
+	</section>
+</article>
+{% endblock %}

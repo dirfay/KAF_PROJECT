@@ -16,16 +16,24 @@
 		return;
 	}
 
-	const WELCOME_TITLE = "Вітаю! Я асистент кафедри.";
-	const WELCOME_TEXT = "Я можу допомогти з питаннями про вступ, освітні програми, контакти, графік прийому, стажування, наукову діяльність та новини кафедри.";
-	const EXAMPLE_QUESTIONS = [
-		"Як вступити?",
-		"Де знаходиться кафедра?",
-		"Які є освітні програми?",
-		"Який email кафедри?",
-		"Чи є стажування?",
-		"Які останні новини?"
-	];
+	const CONFIG =
+		(typeof window !== "undefined" && window.KAF_ASSISTANT_CONFIG) || {};
+
+	const WELCOME_TITLE = CONFIG.welcome_title || "Вітаю! Я асистент кафедри.";
+	const WELCOME_TEXT =
+		CONFIG.welcome_text ||
+		"Я можу допомогти з питаннями про вступ, освітні програми, контакти, графік прийому, стажування, наукову діяльність та новини кафедри.";
+	const EXAMPLE_QUESTIONS =
+		Array.isArray(CONFIG.example_questions) && CONFIG.example_questions.length
+			? CONFIG.example_questions.slice(0, 6)
+			: [
+					"Як вступити?",
+					"Де знаходиться кафедра?",
+					"Які є освітні програми?",
+					"Який email кафедри?",
+					"Чи є стажування?",
+					"Які останні новини?",
+			  ];
 
 	function escapeHtml(str) {
 		if (str == null) return "";
