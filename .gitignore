@@ -7,6 +7,7 @@ __pycache__/
 .idea/
 .env
 *.log
+.pytest_cache/
 
 data/contact_submissions.json
 data/question_logs.json
