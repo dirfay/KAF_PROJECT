@@ -1,192 +1,267 @@
 {% extends "base.html" %}
 
 {% block title %}Адміністрування — Кафедра СШІАД ТНТУ{% endblock %}
-{% block meta_description %}Адміністративна панель для редагування JSON-сховища знань кафедрального вебресурсу.{%
-endblock %}
+{% block meta_description %}Адміністративна панель для редагування сховища знань кафедрального вебресурсу.{% endblock %}
 
 {% block content %}
 <article class="admin-modern-page">
 	<section class="admin-cover" aria-labelledby="admin-cover-title">
 		<div class="admin-cover-content">
 			<p class="admin-eyebrow">Адміністративна панель</p>
-
-			<h1 id="admin-cover-title" class="admin-cover-title">
-				Редагування сховища знань вебресурсу кафедри
-			</h1>
-
+			<h1 id="admin-cover-title" class="admin-cover-title">Редагування сховища знань</h1>
 			<p class="admin-cover-lead">
-				У цьому розділі можна оновлювати структуровані дані сайту:
-				оголошення, новини, контакти, освітні програми, інформацію для вступників,
-				наукову діяльність, стажування, розклад і FAQ для інтелектуального асистента.
+				Оберіть розділ, внесіть зміни та натисніть «Зберегти».
+				Оновлені дані одразу з'являться на сторінках сайту
+				і використовуватимуться інтелектуальним асистентом.
 			</p>
 		</div>
 
-		<div class="admin-cover-aside" aria-label="Коротка інформація про адміністрування">
+		<div class="admin-cover-aside" aria-label="Коротка інформація">
 			<div class="admin-info-card">
 				<span class="admin-info-number">JSON</span>
 				<span class="admin-info-title">Сховище знань</span>
-				<span class="admin-info-text">централізоване редагування даних сайту</span>
+				<span class="admin-info-text">data/site_content.json</span>
 			</div>
-
-			<div class="admin-info-card">
-				<span class="admin-info-number">Admin</span>
-				<span class="admin-info-title">Керування</span>
-				<span class="admin-info-text">оновлення без редагування HTML-сторінок</span>
-			</div>
-
 			<div class="admin-info-card">
 				<span class="admin-info-number">AI</span>
 				<span class="admin-info-title">Асистент</span>
-				<span class="admin-info-text">відповіді формуються на основі сховища знань</span>
+				<span class="admin-info-text">використовує ті самі дані</span>
 			</div>
 		</div>
 	</section>
+
+	{% if admin_password_is_default %}
+	<div class="admin-alert admin-alert-error" role="alert">
+		<strong>Безпека:</strong>
+		<span>
+			Не змінено типовий пароль адміністратора. Задайте змінні середовища
+			<code>ADMIN_USER</code> і <code>ADMIN_PASS</code> перед публічним розгортанням.
+		</span>
+	</div>
+	{% endif %}
+
+	{% if saved and message %}
+	<div class="admin-alert admin-alert-success" role="status">
+		<strong>Успішно:</strong> <span>{{ message }}</span>
+	</div>
+	{% endif %}
+
+	{% if error %}
+	<div class="admin-alert admin-alert-error" role="alert">
+		<strong>Помилка:</strong> <span>{{ error }}</span>
+	</div>
+	{% endif %}
 
 	<section class="admin-section" aria-labelledby="admin-editor-heading">
 		<div class="admin-section-header">
 			<p class="admin-section-kicker">Редактор</p>
-			<h2 id="admin-editor-heading">Вміст JSON-сховища</h2>
-			<p>
-				Перед збереженням переконайтесь, що структура JSON коректна:
-				усі лапки, коми, дужки та масиви мають бути правильно закриті.
-			</p>
+			<h2 id="admin-editor-heading">Розділи сховища знань</h2>
 		</div>
 
-		{% if message is defined and message %}
-		<div class="admin-alert admin-alert-success" role="status">
-			<strong>Успішно:</strong>
-			<span>{{ message }}</span>
+		<div class="admin-tabs" role="tablist" aria-label="Розділи">
+			{% for section in sections %}
+			<button type="button"
+				class="admin-tab{% if active == section.key %} is-active{% endif %}"
+				data-tab="{{ section.key }}"
+				aria-selected="{{ 'true' if active == section.key else 'false' }}">
+				{{ section.title }}
+			</button>
+			{% endfor %}
+			<button type="button"
+				class="admin-tab{% if active == 'raw' %} is-active{% endif %}"
+				data-tab="raw"
+				aria-selected="{{ 'true' if active == 'raw' else 'false' }}">
+				Для досвідчених (JSON)
+			</button>
+			<button type="button"
+				class="admin-tab{% if active == 'index' %} is-active{% endif %}"
+				data-tab="index"
+				aria-selected="{{ 'true' if active == 'index' else 'false' }}">
+				Індекс асистента
+			</button>
 		</div>
-		{% endif %}
 
-		{% if error is defined and error %}
-		<div class="admin-alert admin-alert-error" role="alert">
-			<strong>Помилка:</strong>
-			<span>{{ error }}</span>
-		</div>
-		{% endif %}
+		{% for section in sections %}
+		<div class="admin-view{% if active == section.key %} is-active{% endif %}"
+			data-panel="{{ section.key }}">
 
-		<form method="post" action="{{ url_for('admin') }}" class="admin-editor-form">
-			<div class="admin-editor-toolbar">
+			<div class="admin-view-head">
 				<div>
-					<h3>Редактор даних</h3>
+					<h3>{{ section.page_title }}</h3>
+					<p>{{ section.description }}</p>
+				</div>
+				{% if section.route %}
+				<a class="btn btn-secondary" href="{{ url_for(section.route) }}" target="_blank" rel="noopener">
+					Відкрити сторінку
+				</a>
+				{% endif %}
+			</div>
+
+			<form method="post" action="{{ url_for('admin_save_section') }}" class="admin-editor-form"
+				data-section-form data-type="{{ section.type }}" data-section="{{ section.key }}">
+				<input type="hidden" name="section" value="{{ section.key }}" />
+				<input type="hidden" name="active" value="{{ section.key }}" />
+				<input type="hidden" name="data" data-data-field value="" />
+
+				{% set value = content[section.key] if section.key in content else none %}
+
+				{% if section.type == 'text' %}
+				{% for field in section.fields %}
+				<label class="admin-editor-label" for="{{ section.key }}-{{ field.name }}">{{ field.label }}</label>
+				{% if field.type == 'textarea' %}
+				<textarea id="{{ section.key }}-{{ field.name }}" class="admin-input admin-textarea" rows="3"
+					data-field="{{ field.name }}" data-scalar>{{ value if value is string else '' }}</textarea>
+				{% else %}
+				<input id="{{ section.key }}-{{ field.name }}" class="admin-input" type="text"
+					data-field="{{ field.name }}" data-scalar
+					value="{{ value if value is string else '' }}" />
+				{% endif %}
+				{% endfor %}
+
+				{% elif section.type == 'object' %}
+				<div class="admin-fields">
+					{% for field in section.fields %}
+					{% set field_value = value[field.name] if value is mapping and field.name in value else none %}
+					<div class="admin-field">
+						<label class="admin-editor-label" for="{{ section.key }}-{{ field.name }}">{{ field.label }}</label>
+						{% if field.type == 'textarea' %}
+						<textarea id="{{ section.key }}-{{ field.name }}" class="admin-input admin-textarea" rows="3"
+							data-field="{{ field.name }}" data-kind="text">{{ field_value if field_value is string else '' }}</textarea>
+						{% elif field.type == 'list' %}
+						<textarea id="{{ section.key }}-{{ field.name }}" class="admin-input admin-textarea" rows="5"
+							data-field="{{ field.name }}" data-kind="list">{% if field_value is iterable and field_value is not string %}{{ field_value | join('\n') }}{% elif field_value is string %}{{ field_value }}{% endif %}</textarea>
+						{% elif field.type == 'records' %}
+						<div class="admin-records" data-records="{{ field.name }}">
+							<div class="admin-record-row admin-record-template" data-record-template hidden>
+								{% for sub in field.fields %}
+								<input class="admin-input" type="text" data-sub="{{ sub.name }}" value="" />
+								{% endfor %}
+								<button type="button" class="btn btn-secondary admin-record-remove" aria-label="Видалити">✕</button>
+							</div>
+													<div class="admin-records-head">
+														{% for sub in field.fields %}<span>{{ sub.label }}</span>{% endfor %}
+														<span></span>
+													</div>
+							<div class="admin-records-body" data-records-body>
+								{% for item in (field_value if field_value is iterable and field_value is not string else []) %}
+								<div class="admin-record-row">
+									{% for sub in field.fields %}
+									<input class="admin-input" type="text" data-sub="{{ sub.name }}"
+										value="{{ item.get(sub.name, '') if item is mapping else '' }}" />
+									{% endfor %}
+									<button type="button" class="btn btn-secondary admin-record-remove" aria-label="Видалити">✕</button>
+								</div>
+								{% endfor %}
+							</div>
+							<button type="button" class="btn admin-record-add" data-records-add>+ Додати запис</button>
+						</div>
+						{% else %}
+						<input id="{{ section.key }}-{{ field.name }}" class="admin-input" type="text"
+							data-field="{{ field.name }}" data-kind="text"
+							value="{{ field_value if field_value is string else '' }}" />
+						{% endif %}
+					</div>
+					{% endfor %}
+				</div>
+
+				{% elif section.type == 'records' %}
+				<div class="admin-records admin-records-main" data-records="__main__">
+					<div class="admin-record-row admin-record-template" data-record-template hidden>
+						{% for field in section.fields %}
+						{% if field.type == 'list' %}
+						<textarea class="admin-input admin-textarea" rows="3" data-sub="{{ field.name }}" data-subkind="list"></textarea>
+						{% else %}
+						<input class="admin-input" type="text" data-sub="{{ field.name }}" value="" />
+						{% endif %}
+						{% endfor %}
+						<button type="button" class="btn btn-secondary admin-record-remove" aria-label="Видалити">✕</button>
+					</div>
+					<div class="admin-records-head">
+						{% for field in section.fields %}<span>{{ field.label }}</span>{% endfor %}
+						<span></span>
+					</div>
+					<div class="admin-records-body" data-records-body>
+						{% for item in (value if value is iterable and value is not string else []) %}
+						<div class="admin-record-row">
+							{% for field in section.fields %}
+							{% if field.type == 'list' %}
+							<textarea class="admin-input admin-textarea" rows="3" data-sub="{{ field.name }}"
+								data-subkind="list">{% set fv = item.get(field.name, []) if item is mapping else [] %}{% if fv is iterable and fv is not string %}{{ fv | join('\n') }}{% endif %}</textarea>
+							{% else %}
+							<input class="admin-input" type="text" data-sub="{{ field.name }}"
+								value="{{ item.get(field.name, '') if item is mapping else '' }}" />
+							{% endif %}
+							{% endfor %}
+							<button type="button" class="btn btn-secondary admin-record-remove" aria-label="Видалити">✕</button>
+						</div>
+						{% endfor %}
+					</div>
+					<button type="button" class="btn admin-record-add" data-records-add>+ Додати запис</button>
+				</div>
+				{% endif %}
+
+				<div class="admin-editor-bottom">
+					<button type="submit" class="btn">Зберегти зміни</button>
+					{% if section.route %}
+					<a class="btn btn-secondary" href="{{ url_for(section.route) }}" target="_blank" rel="noopener">
+						Перевірити сторінку
+					</a>
+					{% endif %}
+				</div>
+			</form>
+		</div>
+		{% endfor %}
+
+		{# --- Вкладка «Для досвідчених»: повний JSON --- #}
+		<div class="admin-view{% if active == 'raw' %} is-active{% endif %}" data-panel="raw">
+			<div class="admin-view-head">
+				<div>
+					<h3>Повний JSON-файл</h3>
 					<p>
-						Зміни після збереження використовуються сторінками сайту
-						та інтелектуальним асистентом.
+						Редагування всього файлу <code>site_content.json</code>.
+						Перед збереженням переконайтесь, що JSON коректний.
 					</p>
 				</div>
+			</div>
 
-				<div class="admin-editor-actions">
-					<button type="submit" class="btn">Зберегти зміни</button>
-					<a href="{{ url_for('home') }}" class="btn btn-secondary">На сайт</a>
+			<form method="post" action="{{ url_for('admin_save') }}" class="admin-editor-form">
+				<label class="admin-editor-label" for="json-editor">JSON-вміст файлу <code>site_content.json</code></label>
+				<textarea id="json-editor" name="json_text" class="admin-input admin-textarea admin-json" rows="24"
+					spellcheck="false" autocomplete="off">{{ content_json }}</textarea>
+
+				<div class="admin-editor-bottom">
+					<button type="submit" class="btn">Зберегти JSON</button>
+				</div>
+			</form>
+		</div>
+
+		{# --- Вкладка «Індекс асистента»: перебудова пошуку --- #}
+		<div class="admin-view{% if active == 'index' %} is-active{% endif %}" data-panel="index">
+			<div class="admin-view-head">
+				<div>
+					<h3>Оновлення індексу асистента</h3>
+					<p>
+						Після зміни контенту натисніть кнопку нижче — база знань,
+						BM25-індекс і семантичні ембедінги перебудуються заново,
+						і асистент одразу відповідатиме за новими даними.
+						Перебудова триває 1–3 хвилини, зачекайте завершення.
+					</p>
 				</div>
 			</div>
 
-			<label for="json-editor" class="admin-editor-label">
-				JSON-вміст файлу <code>site_content.json</code>
-			</label>
-
-			<textarea id="json-editor" name="content" spellcheck="false" autocomplete="off"
-				aria-label="Редактор JSON-сховища знань">{% if content_json is defined %}{{ content_json }}{% elif json_content is defined %}{{ json_content }}{% elif raw_json is defined %}{{ raw_json }}{% elif content is defined %}{{ content }}{% endif %}</textarea>
-
-			<div class="admin-editor-bottom">
-				<p>
-					Після натискання кнопки <strong>«Зберегти зміни»</strong>
-					дані будуть записані у файл сховища знань.
-				</p>
-
-				<button type="submit" class="btn">Зберегти зміни</button>
-			</div>
-		</form>
-	</section>
-
-	<section class="admin-section" aria-labelledby="admin-structure-heading">
-		<div class="admin-section-header">
-			<p class="admin-section-kicker">Структура</p>
-			<h2 id="admin-structure-heading">Основні блоки сховища знань</h2>
-			<p>
-				Ці блоки бажано зберігати у файлі, оскільки вони використовуються
-				на сторінках сайту та в логіці відповідей асистента.
-			</p>
-		</div>
-
-		<div class="admin-structure-grid">
-			<div class="admin-structure-card">
-				<h3>announcement</h3>
-				<p>Актуальне оголошення для головної сторінки.</p>
-			</div>
-
-			<div class="admin-structure-card">
-				<h3>news</h3>
-				<p>Новини, події та оголошення кафедри.</p>
-			</div>
-
-			<div class="admin-structure-card">
-				<h3>contacts</h3>
-				<p>Адреса, телефон, email і графік прийому.</p>
-			</div>
-
-			<div class="admin-structure-card">
-				<h3>programs</h3>
-				<p>Освітні програми, рівні підготовки та ключові напрями.</p>
-			</div>
-
-			<div class="admin-structure-card">
-				<h3>admission</h3>
-				<p>Інформація для абітурієнтів, документи та вимоги.</p>
-			</div>
-
-			<div class="admin-structure-card">
-				<h3>faq</h3>
-				<p>Типові питання, які може використовувати асистент.</p>
-			</div>
-		</div>
-	</section>
-
-	<section class="admin-section" aria-labelledby="admin-rules-heading">
-		<div class="admin-section-header">
-			<p class="admin-section-kicker">Правила</p>
-			<h2 id="admin-rules-heading">Що перевірити перед збереженням</h2>
-		</div>
-
-		<div class="admin-rules-grid">
-			<div class="admin-rule-card">
-				<span class="admin-rule-icon">✓</span>
-				<p>JSON має починатися з фігурної дужки <code>{</code> і закінчуватися <code>}</code>.</p>
-			</div>
-
-			<div class="admin-rule-card">
-				<span class="admin-rule-icon">✓</span>
-				<p>Ключі та текстові значення мають бути в подвійних лапках.</p>
-			</div>
-
-			<div class="admin-rule-card">
-				<span class="admin-rule-icon">✓</span>
-				<p>Між елементами мають бути коми, але після останнього елемента кома не ставиться.</p>
-			</div>
-
-			<div class="admin-rule-card">
-				<span class="admin-rule-icon">✓</span>
-				<p>Після зміни даних потрібно перевірити головну сторінку, асистента і сторінку, яку було змінено.</p>
-			</div>
-		</div>
-	</section>
-
-	<section class="admin-cta" aria-labelledby="admin-cta-heading">
-		<div>
-			<p class="admin-section-kicker">Курсова робота</p>
-			<h2 id="admin-cta-heading">Адмін-панель демонструє керування сховищем знань</h2>
-			<p>
-				Цей модуль показує практичну частину курсової: дані зберігаються централізовано,
-				редагуються через адміністративну панель і використовуються як вебсторінками,
-				так і інтелектуальним асистентом.
-			</p>
-		</div>
-
-		<div class="admin-cta-actions">
-			<a class="btn" href="{{ url_for('home') }}">Перевірити сайт</a>
-			<a class="btn btn-secondary" href="{{ url_for('contacts') }}">Контакти</a>
+			<form method="post" action="{{ url_for('admin_reindex') }}" class="admin-editor-form">
+				<div class="admin-editor-bottom">
+					<button type="submit" class="btn">Оновити індекс асистента</button>
+					<a class="btn btn-secondary" href="{{ url_for('home') }}" target="_blank" rel="noopener">
+						Відкрити сайт
+					</a>
+				</div>
+			</form>
 		</div>
 	</section>
 </article>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/admin.js') }}"></script>
 {% endblock %}
