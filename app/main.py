@@ -17,6 +17,7 @@ from fastapi.templating import Jinja2Templates
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from pathlib import Path
 from datetime import datetime
+from contextlib import asynccontextmanager
 import json
 import logging
 import os
@@ -30,7 +31,22 @@ QUESTION_LOGS_PATH = DATA_DIR / "question_logs.json"
 
 logger = logging.getLogger("kaf")
 
-app = FastAPI(title="KAF Project Demo")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    """Попередження при старті застосунку."""
+
+    if ADMIN_PASSWORD_IS_DEFAULT:
+        logger.warning(
+            "ADMIN_PASS не задано — використовуються типові облікові дані "
+            "admin/changeme. Задайте ADMIN_USER і ADMIN_PASS у середовищі "
+            "перед публічним розгортанням."
+        )
+
+    yield
+
+
+app = FastAPI(title="KAF Project Demo", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 
@@ -858,16 +874,6 @@ def health():
         "checks": checks,
         "admin_password_is_default": ADMIN_PASSWORD_IS_DEFAULT,
     }
-
-
-@app.on_event("startup")
-def _startup_warnings():
-    if ADMIN_PASSWORD_IS_DEFAULT:
-        logger.warning(
-            "ADMIN_PASS не задано — використовуються типові облікові дані "
-            "admin/changeme. Задайте ADMIN_USER і ADMIN_PASS у середовищі "
-            "перед публічним розгортанням."
-        )
 
 
 app.include_router(rag_router)

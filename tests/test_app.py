@@ -1,0 +1,312 @@
+"""Автоматичні тести веб-частини KAF_PROJECT.
+
+Запуск:  pytest -q
+Повний RAG-тест (потрібна Ollama):  RUN_RAG_TESTS=1 pytest -q
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+DATA_DIR = BASE_DIR / "data"
+
+# --- Фікстура: ізольовані тимчасові дані (сайт не чіпаємо) -----------------
+
+
+@pytest.fixture()
+def client(tmp_path, monkeypatch):
+    """TestClient із копією site_content.json у тимчасовому каталозі."""
+
+    from app import main as app_main
+
+    test_data_dir = tmp_path / "data"
+    test_data_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(DATA_DIR / "site_content.json", test_data_dir / "site_content.json")
+
+    monkeypatch.setattr(app_main, "DATA_PATH", test_data_dir / "site_content.json")
+    monkeypatch.setattr(
+        app_main, "QUESTION_LOGS_PATH", test_data_dir / "question_logs.json"
+    )
+
+    with TestClient(app_main.app) as test_client:
+        yield test_client
+
+
+def auth():
+    """Облікові дані адмінки з конфігу (ті самі, що й у застосунку)."""
+
+    from app.config import ADMIN_PASS, ADMIN_USER
+
+    return (ADMIN_USER, ADMIN_PASS)
+
+
+PAGES = [
+    "/",
+    "/programs",
+    "/science",
+    "/news",
+    "/abiturients",
+    "/schedule",
+    "/contacts",
+    "/internships",
+    "/search?q=розклад",
+    "/search?q=zzzz_no_such_text",
+]
+
+
+# --- 1. Усі сторінки відкриваються ------------------------------------------
+
+
+@pytest.mark.parametrize("path", PAGES)
+def test_page_returns_200(client, path):
+    response = client.get(path)
+    assert response.status_code == 200, f"{path} -> {response.status_code}"
+
+
+def test_home_has_no_placeholder_pdf_link(client):
+    response = client.get("/")
+    assert 'href="#">Графіки' not in response.text
+    assert "hrafiky-navchalnoho-protsesu" in response.text
+
+
+def test_home_injects_assistant_config(client):
+    response = client.get("/")
+    assert "KAF_ASSISTANT_CONFIG" in response.text
+
+
+def test_base_sidebar_uses_content_contacts(client):
+    """Бічна колонка рендерить email із даних, а не лише хардкод."""
+
+    response = client.get("/")
+    assert "kaf_ai@tntu.edu.ua" in response.text
+
+
+# --- 2. /health -------------------------------------------------------------
+
+
+def test_health_ready(client):
+    response = client.get("/health")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["status"] in ("ready", "degraded")
+    assert payload["checks"]["data"]["ok"] is True
+    assert payload["checks"]["knowledge"]["ok"] is True
+
+
+# --- 3. Адмінка: авторизація ------------------------------------------------
+
+
+def test_admin_requires_auth(client):
+    assert client.get("/admin").status_code == 401
+
+
+def test_admin_ok_with_auth(client):
+    response = client.get("/admin", auth=auth())
+    assert response.status_code == 200
+    assert "admin-tab" in response.text
+    assert "admin/save-section" in response.text
+
+
+# --- 4. Адмінка: збереження розділу -----------------------------------------
+
+
+def test_save_section_updates_content(client):
+    response = client.post(
+        "/admin/save-section",
+        data={
+            "section": "announcement",
+            "active": "announcement",
+            "data": json.dumps("Тестове оголошення"),
+        },
+        auth=auth(),
+    )
+    assert response.status_code == 200
+    assert "збережено" in response.text
+
+    # Дані реально записані у файл
+    from app import main as app_main
+
+    stored = json.loads(app_main.DATA_PATH.read_text(encoding="utf-8"))
+    assert stored["announcement"] == "Тестове оголошення"
+
+    # І відображаються на головній
+    assert "Тестове оголошення" in client.get("/").text
+
+
+def test_save_section_rejects_wrong_type(client):
+    response = client.post(
+        "/admin/save-section",
+        data={
+            "section": "announcement",
+            "active": "announcement",
+            "data": json.dumps(["not", "a", "string"]),
+        },
+        auth=auth(),
+    )
+    assert response.status_code == 200
+    assert "Помилка" in response.text
+
+    from app import main as app_main
+
+    stored = json.loads(app_main.DATA_PATH.read_text(encoding="utf-8"))
+    assert stored["announcement"] != json.dumps(["not", "a", "string"])
+
+
+def test_save_section_rejects_unknown_section(client):
+    response = client.post(
+        "/admin/save-section",
+        data={"section": "nope", "active": "", "data": json.dumps("x")},
+        auth=auth(),
+    )
+    assert response.status_code == 200
+    assert "Невідомий розділ" in response.text
+
+
+def test_save_section_records_list(client):
+    """Розділ-список записів (новини) зберігається коректно."""
+
+    records = [
+        {"date": "2026-12-01", "title": "Тестова новина", "slug": "test", "body": "Текст"}
+    ]
+    response = client.post(
+        "/admin/save-section",
+        data={
+            "section": "news",
+            "active": "news",
+            "data": json.dumps(records, ensure_ascii=False),
+        },
+        auth=auth(),
+    )
+    assert response.status_code == 200
+    assert "збережено" in response.text
+
+    from app import main as app_main
+
+    stored = json.loads(app_main.DATA_PATH.read_text(encoding="utf-8"))
+    assert stored["news"][0]["title"] == "Тестова новина"
+
+
+# --- 5. Адмінка: повний JSON ------------------------------------------------
+
+
+def test_save_raw_json_ok(client):
+    from app import main as app_main
+
+    content = json.loads(app_main.DATA_PATH.read_text(encoding="utf-8"))
+    content["announcement"] = "JSON шлях"
+
+    response = client.post(
+        "/admin/save",
+        data={"json_text": json.dumps(content, ensure_ascii=False)},
+        auth=auth(),
+    )
+    assert response.status_code == 200
+    assert "JSON збережено" in response.text
+
+    stored = json.loads(app_main.DATA_PATH.read_text(encoding="utf-8"))
+    assert stored["announcement"] == "JSON шлях"
+
+
+def test_save_raw_json_invalid_shows_error(client):
+    response = client.post(
+        "/admin/save", data={"json_text": "{bad json"}, auth=auth()
+    )
+    assert response.status_code == 200
+    assert "Некоректний JSON" in response.text
+
+
+# --- 6. Пошук ----------------------------------------------------------------
+
+
+def test_search_finds_schedule(client):
+    response = client.get("/search", params={"q": "розклад"})
+    assert response.status_code == 200
+    assert "search-result-item" in response.text
+
+
+def test_search_no_results_is_graceful(client):
+    response = client.get("/search", params={"q": "абракадабра_123"})
+    assert response.status_code == 200
+    assert "нічого не знайдено" in response.text
+
+
+# --- 7. Keyword-асистент /ask ----------------------------------------------
+
+
+def test_ask_returns_answer(client):
+    response = client.post("/ask", json={"question": "який email кафедри"})
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["answer"]
+    assert payload["status"] in ("found", "not_found")
+
+
+def test_ask_empty_question(client):
+    response = client.post("/ask", json={"question": "   "})
+    assert response.status_code == 200
+    assert response.json()["status"] == "validation"
+
+
+# --- 8. Форма контактів ------------------------------------------------------
+
+
+def test_contacts_post_saves_submission(client, tmp_path):
+    from app import main as app_main
+
+    response = client.post(
+        "/contacts",
+        data={
+            "name": "Тест",
+            "email": "t@example.com",
+            "subject": "Тема",
+            "message": "Повідомлення",
+        },
+    )
+    assert response.status_code == 200
+    assert "надіслано" in response.text
+
+    submissions = json.loads(
+        app_main.DATA_PATH.parent.joinpath("contact_submissions.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert submissions[-1]["email"] == "t@example.com"
+
+
+def test_contacts_post_validates(client):
+    response = client.post(
+        "/contacts", data={"name": "", "email": "bad", "message": ""}
+    )
+    assert response.status_code == 200
+    assert "Помилка" in response.text
+
+
+# --- 9. Порожнє питання до RAG ------------------------------------------------
+
+
+def test_ask_rag_empty_question(client):
+    response = client.post("/ask-rag", json={"question": ""})
+    assert response.status_code == 400
+
+
+# --- 10. Повний RAG (потрібна Ollama; за замовчуванням вимкнено) -------------
+
+@pytest.mark.skipif(
+    os.getenv("RUN_RAG_TESTS") != "1",
+    reason="потрібна запущена Ollama; RUN_RAG_TESTS=1 щоб увімкнути",
+)
+def test_ask_rag_end_to_end(client):
+    response = client.post(
+        "/ask-rag", json={"question": "Які освітні програми є на кафедрі?"}
+    )
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["success"] is True
+    assert payload["answer"]
