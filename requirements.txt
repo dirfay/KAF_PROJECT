@@ -1,7 +1,20 @@
+# --- Вебзастосунок (обов'язкові) ---
 fastapi
 uvicorn
 jinja2
 python-multipart
 aiofiles
+requests
+
+# --- RAG: BM25 + семантичний пошук + reranker (обов'язкові для асистента) ---
 rank-bm25
 sentence-transformers
+
+# --- Побудова бази знань із HTML/PDF (скрипти build_documents.py тощо) ---
+beautifulsoup4
+pymupdf
+
+# --- Легасі-індексація через OpenAI + Qdrant (ingest.py) ---
+# Потрібні лише для старого шляху індексації; основний RAG працює без них.
+openai
+qdrant-client
