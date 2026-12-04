@@ -42,9 +42,9 @@ endblock %}
 			</div>
 
 			<div class="news-info-card">
-				<span class="news-info-number">JSON</span>
-				<span class="news-info-title">сховище знань</span>
-				<span class="news-info-text">дані можуть зберігатися централізовано</span>
+				<span class="news-info-number">Онов</span>
+				<span class="news-info-title">актуальність</span>
+				<span class="news-info-text">дані оновлюються адміністратором кафедри</span>
 			</div>
 		</div>
 	</section>
@@ -117,13 +117,6 @@ endblock %}
 				<p>
 					{{ item.body if item.body is defined else "Текст новини буде додано пізніше." }}
 				</p>
-
-				{% if item.slug is defined and item.slug %}
-				<div class="news-id">
-					Ідентифікатор новини:
-					<span>{{ item.slug }}</span>
-				</div>
-				{% endif %}
 			</article>
 			{% endfor %}
 		</div>
@@ -188,12 +181,12 @@ endblock %}
 
 	<section class="news-cta" aria-labelledby="news-cta-heading">
 		<div>
-			<p class="news-section-kicker">Сховище знань</p>
+			<p class="news-section-kicker">Асистент</p>
 			<h2 id="news-cta-heading">Новини доповнюють інформаційну базу вебресурсу</h2>
 			<p>
-				Новини та оголошення є частиною інформаційного наповнення сайту.
-				У межах курсової роботи вони демонструють, як структуровані дані можуть
-				використовуватися для сторінок вебресурсу та подальшого розширення асистента.
+				Новини та оголошення є частиною інформаційного наповнення сайту
+				та використовуються інтелектуальним асистентом для відповідей
+				на запити користувачів.
 			</p>
 		</div>
 

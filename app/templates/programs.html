@@ -31,7 +31,7 @@
 		<div class="programs-cover-aside" aria-label="Коротка інформація про навчання">
 			<div class="programs-stat-card">
 				<span class="programs-stat-number">{{ programs | length if programs else 0 }}</span>
-				<span class="programs-stat-label">освітні програми у сховищі знань</span>
+				<span class="programs-stat-label">освітні програми кафедри</span>
 			</div>
 
 			<div class="programs-stat-card">
@@ -51,8 +51,8 @@
 			<p class="programs-section-kicker">Перелік програм</p>
 			<h2 id="programs-list-heading">Актуальні освітні програми кафедри</h2>
 			<p>
-				Інформація про програми завантажується зі структурованого JSON-сховища знань
-				і може оновлюватися через адміністративну панель.
+				Інформація про програми оновлюється адміністратором кафедри
+				та відображається на цій сторінці автоматично.
 			</p>
 		</div>
 
@@ -93,8 +93,8 @@
 		<div class="program-empty-card">
 			<h3>Інформація тимчасово недоступна</h3>
 			<p>
-				У сховищі знань поки не додано детальний перелік освітніх програм.
-				Після наповнення JSON-файлу дані автоматично з’являться на цій сторінці.
+				Детальний перелік освітніх програм буде опубліковано
+				найближчим часом.
 			</p>
 		</div>
 		{% endif %}

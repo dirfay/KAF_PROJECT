@@ -79,6 +79,12 @@
 				aria-selected="{{ 'true' if active == 'index' else 'false' }}">
 				Індекс асистента
 			</button>
+			<button type="button"
+				class="admin-tab{% if active == 'messages' %} is-active{% endif %}"
+				data-tab="messages"
+				aria-selected="{{ 'true' if active == 'messages' else 'false' }}">
+				Повідомлення{{ ' (' ~ submissions | length ~ ')' if submissions else '' }}
+			</button>
 		</div>
 
 		{% for section in sections %}
@@ -257,6 +263,44 @@
 					</a>
 				</div>
 			</form>
+		</div>
+
+		{# --- Вкладка «Повідомлення»: листи з форми контактів --- #}
+		<div class="admin-view{% if active == 'messages' %} is-active{% endif %}" data-panel="messages">
+			<div class="admin-view-head">
+				<div>
+					<h3>Повідомлення з форми контактів</h3>
+					<p>
+						Листи, які відвідувачі залишають на сторінці «Контакти».
+						Найновіші — зверху.
+					</p>
+				</div>
+				<a class="btn btn-secondary" href="{{ url_for('contacts') }}" target="_blank" rel="noopener">
+					Відкрити сторінку контактів
+				</a>
+			</div>
+
+			{% if submissions %}
+			<div class="admin-messages">
+				{% for item in submissions | reverse %}
+				<article class="admin-message-card">
+					<header class="admin-message-head">
+						<strong>{{ item.name if item.name else 'Без імені' }}</strong>
+						<a href="mailto:{{ item.email }}">{{ item.email }}</a>
+						<time>{{ item.timestamp[:16].replace('T', ' ') if item.timestamp else '' }}</time>
+					</header>
+					{% if item.subject %}
+					<p class="admin-message-subject">{{ item.subject }}</p>
+					{% endif %}
+					<p class="admin-message-text">{{ item.message }}</p>
+				</article>
+				{% endfor %}
+			</div>
+			{% else %}
+			<div class="admin-empty-messages">
+				<p>Поки немає жодного повідомлення. Вони з’являтимуться тут після надсилання форми на сторінці «Контакти».</p>
+			</div>
+			{% endif %}
 		</div>
 	</section>
 </article>

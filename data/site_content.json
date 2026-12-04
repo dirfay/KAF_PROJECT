@@ -231,5 +231,213 @@
     "consultations": [],
     "exams": [],
     "notes": []
+  },
+  "staff": {
+    "intro": "Колектив кафедри систем штучного інтелекту та аналізу даних — науково-педагогічні працівники, сумісники та обслуговуючий персонал.",
+    "members": [
+      {
+        "group": "Штатні працівники",
+        "name": "Яцишин Василь Володимирович",
+        "rank": "к.т.н., доцент",
+        "role": "Завідувач кафедри",
+        "photo": "/static/images/staff/yatyshyn.png",
+        "cv": "https://dl.tntu.edu.ua/mods/cv/view.php?id=cb56c9f2-5f3e-11ef-805c-000c2950b8de"
+      },
+      {
+        "group": "Штатні працівники",
+        "name": "Цимбалюк Любов Іванівна",
+        "rank": "к.ф.-м.н., доцент",
+        "role": "Заступник завідувача кафедри",
+        "photo": "/static/images/staff/tsymbalyuk.png",
+        "cv": "https://dl.tntu.edu.ua/mods/cv/view.php?id=81add86e-4abc-11ef-941c-000c2950b8de"
+      },
+      {
+        "group": "Штатні працівники",
+        "name": "Кривень Василь Андрійович",
+        "rank": "д.ф.-м.н., професор",
+        "role": "",
+        "photo": "/static/images/staff/kryven.png",
+        "cv": "https://dl.tntu.edu.ua/mods/cv/view.php?id=df438f62-300b-11ef-aedc-000c2950b8de"
+      },
+      {
+        "group": "Штатні працівники",
+        "name": "Ясній Олег Петрович",
+        "rank": "д.т.н., професор",
+        "role": "",
+        "photo": "/static/images/staff/yasniy.png",
+        "cv": "https://dl.tntu.edu.ua/mods/cv/view.php?id=22220926-5dff-11ef-805c-000c2950b8de"
+      },
+      {
+        "group": "Штатні працівники",
+        "name": "Блащак Наталія Іванівна",
+        "rank": "к.ф.-м.н., доцент",
+        "role": "",
+        "photo": "/static/images/staff/blashchak.png",
+        "cv": "https://dl.tntu.edu.ua/mods/cv/view.php?id=249a9da5-47a3-11ef-941c-000c2950b8de"
+      },
+      {
+        "group": "Штатні працівники",
+        "name": "Валяшек Володимир Богданович",
+        "rank": "к.ф.-м.н., доцент",
+        "role": "",
+        "photo": "/static/images/staff/valyashek_v.png",
+        "cv": "https://dl.tntu.edu.ua/mods/cv/view.php?id=4bdc07f1-2ee3-11ef-aedc-000c2950b8de"
+      },
+      {
+        "group": "Штатні працівники",
+        "name": "Гащин Надія Богданівна",
+        "rank": "к.т.н., доцент",
+        "role": "",
+        "photo": "/static/images/staff/hashchyn.png",
+        "cv": "https://dl.tntu.edu.ua/mods/cv/view.php?id=a19570b4-3215-11ef-b44b-000c2950b8de"
+      },
+      {
+        "group": "Штатні працівники",
+        "name": "Гладьо Сергій Володимирович",
+        "rank": "к.т.н., старший викладач",
+        "role": "",
+        "photo": "/static/images/staff/hladyo_s.png",
+        "cv": "https://dl.tntu.edu.ua/mods/cv/view.php?id=b4557cef-3f88-11ef-97ba-000c2950b8de"
+      },
+      {
+        "group": "Штатні працівники",
+        "name": "Крива Надія Романівна",
+        "rank": "старший викладач",
+        "role": "",
+        "photo": "/static/images/staff/kryva.png",
+        "cv": "https://dl.tntu.edu.ua/mods/cv/view.php?id=caa9828d-3196-11ef-b44b-000c2950b8de"
+      },
+      {
+        "group": "Штатні працівники",
+        "name": "Семенишин Галина Мирославівна",
+        "rank": "старший викладач",
+        "role": "",
+        "photo": "/static/images/staff/semynyshyn.png",
+        "cv": "https://dl.tntu.edu.ua/mods/cv/view.php?id=53f23400-63e1-11ef-805c-000c2950b8de"
+      },
+      {
+        "group": "Сумісники",
+        "name": "Дячук Степан Федорович",
+        "rank": "к.т.н., доцент",
+        "role": "Проректор з НПР",
+        "photo": "/static/images/staff/dyachuk.png",
+        "cv": "https://dl.tntu.edu.ua/mods/cv/view.php?id=0c83793b-1e53-11ef-8a31-000c2950b8de"
+      },
+      {
+        "group": "Сумісники",
+        "name": "Баран Ігор Олегович",
+        "rank": "к.т.н., доцент",
+        "role": "Декан ФІС",
+        "photo": "/static/images/staff/baran.png",
+        "cv": "https://dl.tntu.edu.ua/mods/cv/view.php?id=3bd90847-43f5-11ef-941c-000c2950b8de"
+      },
+      {
+        "group": "Сумісники",
+        "name": "Гладьо Юрій Богданович",
+        "rank": "к.т.н., доцент",
+        "role": "",
+        "photo": "/static/images/staff/hladyo_y.png",
+        "cv": "https://dl.tntu.edu.ua/mods/cv/view.php?id=3e7f699d-3199-11ef-b44b-000c2950b8de"
+      },
+      {
+        "group": "Навчально-допоміжний персонал",
+        "name": "Горичун Данута Богданівна",
+        "rank": "Провідний інженер",
+        "role": "",
+        "photo": "/static/images/staff/horychun.png",
+        "cv": ""
+      },
+      {
+        "group": "Навчально-допоміжний персонал",
+        "name": "Валяшек Тетяна Теодорівна",
+        "rank": "Інженер 1-ої категорії",
+        "role": "",
+        "photo": "/static/images/staff/valyashek_t.png",
+        "cv": ""
+      }
+    ]
+  },
+  "resources": {
+    "intro": "Тут зібрані найважливіші зовнішні ресурси ТНТУ та кафедри: графіки навчального процесу, вступні матеріали, зразки документів і служби підтримки. Усі посилання ведуть на офіційні сторінки університету.",
+    "links": [
+      {
+        "group": "Вступ",
+        "title": "Інформаційний сайт абітурієнта",
+        "url": "https://vstup.tntu.edu.ua/speciality/124-systemnyy-analiz.html",
+        "note": "Умови вступу на спеціальність 124 «Системний аналіз»"
+      },
+      {
+        "group": "Вступ",
+        "title": "Правила прийому",
+        "url": "https://tntu.edu.ua/?p=uk/admission/rules",
+        "note": "Офіційні правила прийому до ТНТУ"
+      },
+      {
+        "group": "Вступ",
+        "title": "Документи для вступу",
+        "url": "https://tntu.edu.ua/?p=uk/admission/admission-docs",
+        "note": "Перелік документів і терміни подачі"
+      },
+      {
+        "group": "Вступ",
+        "title": "Вартість навчання",
+        "url": "https://tntu.edu.ua/?p=uk/admission/prices",
+        "note": "Контрактна форма навчання за спеціальностями"
+      },
+      {
+        "group": "Вступ",
+        "title": "Калькулятор балів НМТ",
+        "url": "https://vstup.tntu.edu.ua/kalkuliator-sertyfikativ-zno.html",
+        "note": "Порахувати конкурсний бал вступника"
+      },
+      {
+        "group": "Навчальний процес",
+        "title": "Графіки навчального процесу",
+        "url": "https://kaf-ai.tntu.edu.ua/hrafiky-navchalnoho-protsesu/",
+        "note": "Календарні графіки семестрів і сесій для студентів"
+      },
+      {
+        "group": "Навчальний процес",
+        "title": "Взірці документів",
+        "url": "https://docs.tntu.edu.ua/base/category?id=64",
+        "note": "Зразки оформлення довідок, заяв та інших документів"
+      },
+      {
+        "group": "Кар'єра та подальше навчання",
+        "title": "Підготовче відділення",
+        "url": "https://job.tntu.edu.ua/pidhotovche-viddilennya/",
+        "note": "Підготовка до вступу після коледжу"
+      },
+      {
+        "group": "Кар'єра та подальше навчання",
+        "title": "Відділ аспірантури",
+        "url": "https://phd.tntu.edu.ua/",
+        "note": "Вступ до аспірантури та звіти"
+      },
+      {
+        "group": "Підтримка",
+        "title": "Психологічна підтримка",
+        "url": "https://tntu.edu.ua/?p=uk/misc/psychological-help",
+        "note": "Служба психологічної допомоги ТНТУ"
+      },
+      {
+        "group": "Підтримка",
+        "title": "Бібліотека ТНТУ",
+        "url": "https://library.tntu.edu.ua/",
+        "note": "Електронний каталог і наукові ресурси"
+      },
+      {
+        "group": "Університет",
+        "title": "Головна сторінка ТНТУ",
+        "url": "https://tntu.edu.ua/",
+        "note": "Офіційний сайт університету імені Івана Пулюя"
+      },
+      {
+        "group": "Університет",
+        "title": "Офіційний сайт кафедри",
+        "url": "https://kaf-ai.tntu.edu.ua/",
+        "note": "Попередня версія сайту кафедри"
+      }
+    ]
   }
 }

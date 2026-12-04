@@ -161,6 +161,52 @@ SECTION_SCHEMA: list[dict[str, Any]] = [
         ],
     },
     {
+        "key": "staff",
+        "title": "Колектив кафедри",
+        "page_title": "Викладачі та працівники кафедри",
+        "description": "Сторінка «Колектив»: склад кафедри, фото, посади та посилання на CV.",
+        "type": "object",
+        "route": "staff",
+        "fields": [
+            {"name": "intro", "label": "Вступний текст", "type": "textarea"},
+            {
+                "name": "members",
+                "label": "Працівники",
+                "type": "records",
+                "fields": [
+                    {"name": "group", "label": "Група (Штатні / Сумісники / Обслуговуючий)", "type": "text"},
+                    {"name": "name", "label": "Прізвище та ім'я", "type": "text"},
+                    {"name": "rank", "label": "Науковий ступінь, звання", "type": "text"},
+                    {"name": "role", "label": "Посада", "type": "text"},
+                    {"name": "photo", "label": "Фото (шлях до файлу)", "type": "text"},
+                    {"name": "cv", "label": "Посилання на сторінку CV", "type": "text"},
+                ],
+            },
+        ],
+    },
+    {
+        "key": "resources",
+        "title": "Корисні ресурси",
+        "page_title": "Зовнішні посилання та графіки",
+        "description": "Сторінка «Ресурси»: графіки навчального процесу, вступ, документи, підтримка.",
+        "type": "object",
+        "route": "resources",
+        "fields": [
+            {"name": "intro", "label": "Вступний текст", "type": "textarea"},
+            {
+                "name": "links",
+                "label": "Посилання",
+                "type": "records",
+                "fields": [
+                    {"name": "group", "label": "Група (Вступ / Навчальний процес / ...)", "type": "text"},
+                    {"name": "title", "label": "Назва посилання", "type": "text"},
+                    {"name": "url", "label": "Адреса (https://...)", "type": "text"},
+                    {"name": "note", "label": "Короткий опис", "type": "text"},
+                ],
+            },
+        ],
+    },
+    {
         "key": "faq",
         "title": "FAQ асистента",
         "page_title": "Типові питання та відповіді",
@@ -185,19 +231,6 @@ SECTION_SCHEMA: list[dict[str, Any]] = [
             {"name": "welcome_text", "label": "Текст привітання", "type": "textarea"},
             {"name": "example_questions", "label": "Приклади запитань (по одному в рядку)", "type": "list"},
             {"name": "fallback_answer", "label": "Відповідь, якщо інформації немає", "type": "textarea"},
-        ],
-    },
-    {
-        "key": "assistant_roster",
-        "title": "Склад кафедри (для асистента)",
-        "page_title": "Питання «хто викладає»",
-        "description": "Використовується асистентом для запитів про склад кафедри.",
-        "type": "object",
-        "hidden_keys": ["enabled"],
-        "route": None,
-        "fields": [
-            {"name": "summary", "label": "Коротка відповідь про склад кафедри", "type": "textarea"},
-            {"name": "link", "label": "Посилання на сторінку колективу", "type": "text"},
         ],
     },
 ]
@@ -255,7 +288,7 @@ def validate_section(key: str, data: Any) -> tuple[bool, str]:
             if field["type"] in ("text", "textarea") and value is not None and not isinstance(value, str):
                 return False, f"Поле «{field['label']}» має бути текстом."
 
-        # Вкладені records-поля (наприклад, розклад занять)
+        # --- Вкладені records-поля (наприклад, розклад занять) ---------------
         for field in section["fields"]:
             if field["type"] != "records":
                 continue
