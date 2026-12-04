@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.git/
+.gitignore
+.vscode/
+.idea/
+.env
+*.log
+.pytest_cache/
+tests/
+docs/
+data/*.bak
+data/contact_submissions.json
+data/question_logs.json
