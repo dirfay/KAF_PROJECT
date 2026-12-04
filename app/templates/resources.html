@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Корисні ресурси — Кафедра СШІАД ТНТУ{% endblock %}
+{% block meta_description %}Графіки навчального процесу, вступні матеріали, документи, кар'єра та служби підтримки
+ТНТУ — корисні зовнішні ресурси для студентів і абітурієнтів.{% endblock %}
+
+{% block content %}
+{% set resources = content.resources if content is defined and content.resources is defined else {} %}
+{% set links = resources.links if resources.links is defined else [] %}
+
+<article class="resources-page">
+	<section class="resources-cover" aria-labelledby="resources-cover-title">
+		<div class="resources-cover-content">
+			<p class="resources-eyebrow">Корисні ресурси</p>
+
+			<h1 id="resources-cover-title" class="resources-cover-title">
+				Офіційні посилання, графіки та служби підтримки
+			</h1>
+
+			<p class="resources-cover-lead">
+				{{ resources.intro if resources.intro is defined and resources.intro else
+				"Найважливіші зовнішні ресурси ТНТУ та кафедри в одному місці:
+				графіки навчального процесу, вступні матеріали, зразки документів і підтримка." }}
+			</p>
+		</div>
+	</section>
+
+	<section class="resources-section" aria-label="Перелік ресурсів">
+		{% if links %}
+		{% set groups = [] %}
+		{% for link in links %}
+			{% if link.group not in groups %}
+				{% if groups.append(link.group) %}{% endif %}
+			{% endif %}
+		{% endfor %}
+
+		{% for group in groups %}
+		<div class="resources-group">
+			<h2 class="resources-group-title">{{ group }}</h2>
+
+			<ul class="resources-grid">
+				{% for link in links if link.group == group %}
+				<li class="resources-card">
+					<a class="resources-card-link" href="{{ link.url }}" target="_blank" rel="noopener">
+						<span class="resources-card-title">{{ link.title }}</span>
+
+						{% if link.note %}
+						<span class="resources-card-note">{{ link.note }}</span>
+						{% endif %}
+
+						<span class="resources-card-go" aria-hidden="true">↗</span>
+					</a>
+				</li>
+				{% endfor %}
+			</ul>
+		</div>
+		{% endfor %}
+		{% else %}
+		<p class="resources-empty">Список ресурсів зараз уточнюється.</p>
+		{% endif %}
+	</section>
+</article>
+{% endblock %}

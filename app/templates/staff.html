@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Колектив — Кафедра СШІАД ТНТУ{% endblock %}
+{% block meta_description %}Колектив кафедри систем штучного інтелекту та аналізу даних ТНТУ: науково-педагогічні
+працівники, викладачі та обслуговуючий персонал.{% endblock %}
+
+{% block content %}
+{% set staff = content.staff if content is defined and content.staff is defined else {} %}
+{% set members = staff.members if staff.members is defined else [] %}
+
+<article class="staff-modern-page">
+	<section class="staff-cover" aria-labelledby="staff-cover-title">
+		<div class="staff-cover-content">
+			<p class="staff-eyebrow">Колектив кафедри</p>
+
+			<h1 id="staff-cover-title" class="staff-cover-title">
+				Науково-педагогічні працівники та обслуговуючий персонал кафедри
+			</h1>
+
+			<p class="staff-cover-lead">
+				{{ staff.intro if staff.intro is defined and staff.intro else
+				"Кафедра систем штучного інтелекту та аналізу даних об’єднує досвідчених
+				викладачів і науковців, які готують фахівців у сфері штучного інтелекту
+				та аналізу даних." }}
+			</p>
+
+			<div class="staff-cover-actions" aria-label="Основні дії">
+				<a class="btn" href="{{ url_for('contacts') }}">Зв’язатися з кафедрою</a>
+				<a class="btn btn-secondary" href="{{ url_for('programs') }}">Освітні програми</a>
+			</div>
+		</div>
+
+		<div class="staff-cover-aside" aria-label="Коротко про колектив">
+			<div class="staff-info-card">
+				<span class="staff-info-number">{{ members | length if members else 0 }}</span>
+				<span class="staff-info-title">працівників</span>
+				<span class="staff-info-text">науково-педагогічний та обслуговуючий склад</span>
+			</div>
+
+			<div class="staff-info-card">
+				<span class="staff-info-number">AI</span>
+				<span class="staff-info-title">Штучний інтелект</span>
+				<span class="staff-info-text">провідний науковий напрям кафедри</span>
+			</div>
+
+			<div class="staff-info-card">
+				<span class="staff-info-number">TNTU</span>
+				<span class="staff-info-title">Тернопіль</span>
+				<span class="staff-info-text">кафедра у складі Тернопільського національного технічного університету</span>
+			</div>
+		</div>
+	</section>
+
+	{% if members %}
+	{% set groups = members | map(attribute='group') | unique | list %}
+	{% for group in groups %}
+	<section class="staff-section" aria-labelledby="staff-group-{{ loop.index }}">
+		<div class="staff-section-header">
+			<p class="staff-section-kicker">Склад</p>
+			<h2 id="staff-group-{{ loop.index }}">{{ group if group else "Працівники кафедри" }}</h2>
+		</div>
+
+		<div class="staff-grid">
+			{% for member in members if member.group == group %}
+			<article class="staff-card">
+				{% if member.photo %}
+				<img class="staff-card-photo" src="{{ member.photo }}" alt="Фото: {{ member.name }}" loading="lazy" />
+				{% endif %}
+
+				<div class="staff-card-body">
+					<h3 class="staff-card-name">{{ member.name }}</h3>
+
+					{% if member.rank %}
+					<p class="staff-card-rank">{{ member.rank }}</p>
+					{% endif %}
+
+					{% if member.role %}
+					<p class="staff-card-role">{{ member.role }}</p>
+					{% endif %}
+
+					{% if member.cv %}
+					<a class="staff-card-cv" href="{{ member.cv }}" target="_blank" rel="noopener">
+						Сторінка викладача →
+					</a>
+					{% endif %}
+				</div>
+			</article>
+			{% endfor %}
+		</div>
+	</section>
+	{% endfor %}
+	{% else %}
+	<section class="staff-section" aria-labelledby="staff-empty-heading">
+		<div class="staff-section-header">
+			<p class="staff-section-kicker">Колектив</p>
+			<h2 id="staff-empty-heading">Склад кафедри готується</h2>
+		</div>
+
+		<div class="staff-empty-card">
+			<p>Інформація про працівників кафедри з’явиться на цій сторінці найближчим часом.</p>
+		</div>
+	</section>
+	{% endif %}
+
+	<section class="staff-cta" aria-labelledby="staff-cta-heading">
+		<div>
+			<p class="staff-section-kicker">Асистент</p>
+			<h2 id="staff-cta-heading">Запитайте асистента про викладачів кафедри</h2>
+			<p>
+				Інформація про колектив використовується інтелектуальним асистентом,
+				щоб відповідати на запити про викладачів, наукові ступені та напрями роботи.
+			</p>
+		</div>
+
+		<div class="staff-cta-actions">
+			<a class="btn" href="{{ url_for('contacts') }}">Контакти кафедри</a>
+			<a class="btn btn-secondary" href="{{ url_for('news') }}">Новини кафедри</a>
+		</div>
+	</section>
+</article>
+{% endblock %}
