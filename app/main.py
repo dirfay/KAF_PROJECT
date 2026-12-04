@@ -376,6 +376,23 @@ def search_staff_generic(question: str, staff_section):
     if not isinstance(members, list) or not members:
         return None, None
 
+    # --- Завідувач / керівник кафедри ---------------------------------------
+    if contains_any_keyword(
+        question,
+        ("завідувач", "керує кафедрою", "керівник кафедр"),
+    ):
+        for member in members:
+            if not isinstance(member, dict):
+                continue
+            role = str(member.get("role", ""))
+            if role.lower().startswith("завідувач"):
+                parts = [member.get("name", ""), role]
+                if member.get("rank"):
+                    parts.append(member["rank"])
+                answer = " — ".join(p for p in parts if p)
+                answer += "\nСторінка колективу: розділ «Колектив»."
+                return answer, f"staff: {member.get('name', '')}"
+
     if not contains_any_keyword(
         question,
         ("хто виклада", "хто викладач", "склад кафедри", "колектив кафедри", "працівники кафедри"),
@@ -1020,6 +1037,12 @@ def admin_reindex(request: Request, ok: bool = Depends(check_admin)):
             active="index",
         )
 
+    semantic_note = (
+        ""
+        if stats.get("semantic", True)
+        else " Семантична модель недоступна — оновлено лише BM25."
+    )
+
     return admin_response(
         request,
         saved=True,
@@ -1027,6 +1050,7 @@ def admin_reindex(request: Request, ok: bool = Depends(check_admin)):
             f"Індекс асистента оновлено: {stats['total_records']} записів "
             f"(з сайту: {stats['site_records']}), "
             f"{stats['elapsed_seconds']} с."
+            f"{semantic_note}"
         ),
         active="index",
     )

@@ -1,0 +1,22 @@
+# --- Легкий склад для безкоштовного хостингу (Render) -------------------------
+# Важкі ML-залежності (sentence-transformers/torch, openai, qdrant) тут НЕ
+# потрібні: семантичний шар автоматично вимикається, асистент працює на BM25.
+
+# Вебзастосунок
+fastapi
+uvicorn
+jinja2
+python-multipart
+aiofiles
+requests
+
+# RAG: BM25
+rank-bm25
+
+# Побудова бази знань (кнопка «Оновити індекс» в адмінпанелі)
+beautifulsoup4
+pymupdf
+
+# Тести
+pytest
+httpx

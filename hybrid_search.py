@@ -202,10 +202,13 @@ def hybrid_search(
         top_k=candidates,
     )
 
-    semantic_results = semantic_search(
-        query,
-        top_k=candidates,
-    )
+    try:
+        semantic_results = semantic_search(
+            query,
+            top_k=candidates,
+        )
+    except Exception:
+        semantic_results = []
 
     fused_results = reciprocal_rank_fusion(
         bm25_results,

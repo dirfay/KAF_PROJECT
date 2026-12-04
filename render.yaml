@@ -1,0 +1,20 @@
+# --- Розгортання на безкоштовному хостингу Render ----------------------------
+# Створюється через New → Blueprint у панелі Render із репозиторію GitHub.
+
+services:
+  - type: web
+    name: kaf-project
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r requirements-render.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.10"
+      # Логін/пароль адмінпанелі: задаються при створенні сервісу
+      - key: ADMIN_USER
+        sync: false
+      - key: ADMIN_PASS
+        sync: false

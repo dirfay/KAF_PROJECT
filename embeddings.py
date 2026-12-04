@@ -6,7 +6,10 @@ import time
 from pathlib import Path
 from typing import Any
 
-from sentence_transformers import SentenceTransformer
+try:
+    from sentence_transformers import SentenceTransformer
+except ImportError:
+    SentenceTransformer = None
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -111,6 +114,12 @@ def get_model(
     show_message: bool = True,
 ) -> SentenceTransformer:
     global _MODEL
+
+    if SentenceTransformer is None:
+        raise RuntimeError(
+            "Семантична модель недоступна: пакет "
+            "sentence-transformers не встановлено."
+        )
 
     if _MODEL is not None:
         return _MODEL

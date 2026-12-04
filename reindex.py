@@ -198,15 +198,21 @@ def reindex() -> dict[str, Any]:
     bm25_index.build_command()
 
     # --- 4. Семантичні ембедінги --------------------------------------------
-    import embeddings
+    semantic_ok = True
 
-    embeddings.build_embeddings()
+    try:
+        import embeddings
+
+        embeddings.build_embeddings()
+    except Exception:
+        semantic_ok = False
 
     elapsed = time.perf_counter() - started
 
     return {
         "site_records": len(site_records),
         "total_records": total_records,
+        "semantic": semantic_ok,
         "elapsed_seconds": round(elapsed, 1),
     }
 
