@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Перевірка сайту — Кафедра СШІАД ТНТУ{% endblock %}
+{% block meta_description %}Сторінка швидкої перевірки роботи сайту кафедри: сторінки, пошук, інтелектуальний асистент та стан системи.{% endblock %}
+
+{% block content %}
+<article class="check-page">
+	<section class="check-cover" aria-labelledby="check-cover-title">
+		<div class="check-cover-content">
+			<p class="check-eyebrow">Демонстрація</p>
+			<h1 id="check-cover-title" class="check-cover-title">Швидка перевірка сайту</h1>
+			<p class="check-cover-lead">
+				Натисніть «Перевірити все» — сторінка сама перевірить усі розділи, пошук,
+				інтелектуального асистента та стан системи. Результати з'являться нижче
+				через кілька секунд.
+			</p>
+
+			<div class="check-cover-actions">
+				<button type="button" class="btn" id="check-run">Перевірити все</button>
+				<a class="btn btn-secondary" href="{{ url_for('admin') }}">Адмінпанель</a>
+			</div>
+		</div>
+
+		<div class="check-score" aria-live="polite">
+			<span class="check-score-number" id="check-score-number">—</span>
+			<span class="check-score-label" id="check-score-label">перевірка не запущена</span>
+		</div>
+	</section>
+
+	<section class="check-section" aria-labelledby="check-pages-heading">
+		<h2 id="check-pages-heading">1. Зовнішній вигляд сторінок</h2>
+		<p class="check-hint">
+			Кожна сторінка відкривається у новій вкладці — подивіться оформлення.
+			Статус поруч показує, чи сторінка відповідає нормально.
+		</p>
+
+		<ul class="check-grid" id="check-pages">
+			<li class="check-item" data-url="/"><span class="check-status" data-status></span><a href="/" target="_blank" rel="noopener">Головна</a></li>
+			<li class="check-item" data-url="/programs"><span class="check-status" data-status></span><a href="/programs" target="_blank" rel="noopener">Освітні програми</a></li>
+			<li class="check-item" data-url="/science"><span class="check-status" data-status></span><a href="/science" target="_blank" rel="noopener">Наука</a></li>
+			<li class="check-item" data-url="/staff"><span class="check-status" data-status></span><a href="/staff" target="_blank" rel="noopener">Колектив</a></li>
+			<li class="check-item" data-url="/news"><span class="check-status" data-status></span><a href="/news" target="_blank" rel="noopener">Новини</a></li>
+			<li class="check-item" data-url="/abiturients"><span class="check-status" data-status></span><a href="/abiturients" target="_blank" rel="noopener">Абітурієнту</a></li>
+			<li class="check-item" data-url="/internships"><span class="check-status" data-status></span><a href="/internships" target="_blank" rel="noopener">Практики</a></li>
+			<li class="check-item" data-url="/contacts"><span class="check-status" data-status></span><a href="/contacts" target="_blank" rel="noopener">Контакти</a></li>
+			<li class="check-item" data-url="/resources"><span class="check-status" data-status></span><a href="/resources" target="_blank" rel="noopener">Корисні ресурси</a></li>
+			<li class="check-item" data-url="/search?q=колектив"><span class="check-status" data-status></span><a href="/search?q=колектив" target="_blank" rel="noopener">Пошук по сайту</a></li>
+		</ul>
+	</section>
+
+	<section class="check-section" aria-labelledby="check-ask-heading">
+		<h2 id="check-ask-heading">2. Інтелектуальний асистент</h2>
+		<p class="check-hint">Задайте питання або скористайтеся готовим — відповідь з'явиться тут же.</p>
+
+		<form class="check-ask" id="check-ask-form">
+			<label class="visually-hidden" for="check-ask-input">Питання асистенту</label>
+			<input type="search" id="check-ask-input" name="question" value="Хто завідувач кафедри?"
+				placeholder="Наприклад: хто завідувач кафедри?" autocomplete="off" />
+			<button type="submit" class="btn">Спитати</button>
+		</form>
+
+		<div class="check-ask-samples" aria-label="Приклади питань">
+			<button type="button" class="check-chip" data-question="Як вступити на спеціальність Системний аналіз?">Вступ</button>
+			<button type="button" class="check-chip" data-question="Де графіки навчального процесу?">Графіки навчання</button>
+			<button type="button" class="check-chip" data-question="Хто викладає на кафедрі?">Викладачі</button>
+			<button type="button" class="check-chip" data-question="Скільки коштує навчання?">Вартість навчання</button>
+		</div>
+
+		<div class="check-ask-answer" id="check-ask-answer" role="status" aria-live="polite">
+			<p class="check-ask-placeholder">Відповідь асистента з'явиться тут.</p>
+		</div>
+	</section>
+
+	<section class="check-section" aria-labelledby="check-system-heading">
+		<h2 id="check-system-heading">3. Стан системи</h2>
+		<p class="check-hint">Автоматична діагностика: контент, пошуковий індекс, модель відповідей.</p>
+
+		<ul class="check-grid" id="check-system">
+			<li class="check-item" data-health><span class="check-status" data-status></span>Контент сайту</li>
+			<li class="check-item" data-health-key="knowledge"><span class="check-status" data-status></span>База знань асистента</li>
+			<li class="check-item" data-health-key="bm25_index"><span class="check-status" data-status></span>Пошуковий індекс</li>
+			<li class="check-item" data-health-key="embeddings"><span class="check-status" data-status></span>Семантичний пошук</li>
+			<li class="check-item" data-health-key="ollama"><span class="check-status" data-status></span>Модель відповідей (LLM)</li>
+		</ul>
+
+		<p class="check-note" id="check-system-note"></p>
+	</section>
+
+	<section class="check-section" aria-labelledby="check-guide-heading">
+		<h2 id="check-guide-heading">4. Що подивитися під час перевірки</h2>
+		<ol class="check-guide">
+			<li><strong>Головна сторінка</strong> — банер, оголошення, останні новини, швидкі посилання збоку.</li>
+			<li><strong>Колектив</strong> — фото та звання працівників, посилання на сторінки викладачів.</li>
+			<li><strong>Корисні ресурси</strong> — зовнішні посилання: графіки навчального процесу, вступ, документи, підтримка.</li>
+			<li><strong>Адмінпанель</strong> — вкладки змісту: можна змінити оголошення, новини, колектив, ресурси без допомоги програміста.</li>
+			<li><strong>Асистент</strong> — задайте питання вище або натисніть кнопку-робота у нижньому куті будь-якої сторінки.</li>
+			<li><strong>Мобільна версія</strong> — звузьте вікно браузера: меню та блоки мають адаптуватися.</li>
+		</ol>
+	</section>
+</article>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/check.js') }}"></script>
+{% endblock %}

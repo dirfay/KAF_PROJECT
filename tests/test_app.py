@@ -56,6 +56,7 @@ PAGES = [
     "/schedule",
     "/contacts",
     "/internships",
+    "/staff",
     "/search?q=розклад",
     "/search?q=zzzz_no_such_text",
 ]
@@ -279,6 +280,11 @@ def test_contacts_post_saves_submission(client, tmp_path):
     )
     assert submissions[-1]["email"] == "t@example.com"
 
+    # Повідомлення видно в адмінпанелі (вкладка «Повідомлення»)
+    admin_html = client.get("/admin", auth=auth()).text
+    assert "Повідомлення" in admin_html
+    assert "t@example.com" in admin_html
+
 
 def test_contacts_post_validates(client):
     response = client.post(
@@ -286,6 +292,183 @@ def test_contacts_post_validates(client):
     )
     assert response.status_code == 200
     assert "Помилка" in response.text
+
+
+# --- 8b. Сторінка колективу ---------------------------------------------------
+
+
+def test_staff_page_shows_members(client):
+    response = client.get("/staff")
+    assert response.status_code == 200
+    assert "Яцишин Василь Володимирович" in response.text
+    assert "staff-card" in response.text
+
+
+def test_staff_in_nav_and_search(client):
+    home_html = client.get("/").text
+    assert 'href="http://testserver/staff"' in home_html or 'href="/staff"' in home_html
+
+    response = client.get("/search", params={"q": "Яцишин"})
+    assert response.status_code == 200
+    assert "search-result-item" in response.text
+
+
+def test_ask_finds_staff_member(client):
+    response = client.post("/ask", json={"question": "хто Яцишин"})
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["status"] == "found"
+    assert "Яцишин" in payload["answer"]
+
+
+def test_ask_staff_general_question(client):
+    """Запит «хто викладає» без імені веде на сторінку колективу."""
+
+    response = client.post("/ask", json={"question": "хто викладає на кафедрі"})
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["status"] == "found"
+    assert "Колектив" in payload["answer"]
+    assert "Джерело" not in payload["answer"]
+
+
+def test_ask_faq_picks_best_match(client):
+    """Запит про графік прийому не «перехоплюється» відповіддю про email."""
+
+    response = client.post("/ask", json={"question": "який графік прийому кафедри"})
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["status"] == "found"
+    assert "10:00" in payload["answer"]
+
+
+def test_resources_page_renders(client):
+    """Сторінка «Корисні ресурси» відкривається і показує групи посилань."""
+
+    response = client.get("/resources")
+    assert response.status_code == 200
+    assert "resources-card" in response.text
+    assert "Графіки навчального процесу" in response.text
+    assert "Психологічна підтримка" in response.text
+    assert "data/" not in response.text
+    assert "site_content" not in response.text
+
+
+def test_check_page_renders(client):
+    """Сторінка «Швидка перевірка» відкривається і містить усі блоки діагностики."""
+
+    response = client.get("/check")
+    assert response.status_code == 200
+    assert "Швидка перевірка сайту" in response.text
+    assert "check-run" in response.text
+    assert "check-pages" in response.text
+    assert "check-system" in response.text
+    assert "js/check.js" in response.text
+    assert "data/" not in response.text
+    assert "site_content" not in response.text
+
+
+def test_check_page_linked_from_sidebar_and_footer(client):
+    """Сторінка перевірки доступна з бічної панелі та підвалу."""
+
+    home_html = client.get("/").text
+    assert home_html.count("/check\"") >= 2
+
+
+def test_resources_in_nav_and_search(client):
+    """Посилання «Ресурси» є в меню, і сторінка знаходиться через пошук."""
+
+    home_html = client.get("/").text
+    assert 'href="http://testserver/resources"' in home_html or 'href="/resources"' in home_html
+
+    response = client.get("/search", params={"q": "графіки навчального процесу"})
+    assert response.status_code == 200
+    assert "search-result-item" in response.text
+
+
+def test_ask_resources_question(client):
+    """Питання про графіки навчального процесу веде на ресурси."""
+
+    response = client.post("/ask", json={"question": "де графіки навчального процесу"})
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["status"] == "found"
+    assert payload["source"] == "resources"
+    assert "hrafiky-navchalnoho-protsesu" in payload["answer"]
+
+
+def test_resources_section_editable_in_admin(client):
+    """Розділ «Корисні ресурси» є в адмінці і зберігається через редактор."""
+
+    response = client.get("/admin", auth=auth())
+    assert "Корисні ресурси" in response.text
+
+    data = {
+        "intro": "Тестовий вступ.",
+        "links": [
+            {
+                "group": "Тест",
+                "title": "Тестовий ресурс",
+                "url": "https://example.com/",
+                "note": "Опис",
+            }
+        ],
+    }
+    response = client.post(
+        "/admin/save-section",
+        data={
+            "section": "resources",
+            "active": "resources",
+            "data": json.dumps(data, ensure_ascii=False),
+        },
+        auth=auth(),
+    )
+    assert response.status_code == 200
+    assert "збережено" in response.text
+
+    from app import main as app_main
+
+    stored = json.loads(app_main.DATA_PATH.read_text(encoding="utf-8"))
+    assert stored["resources"]["links"][0]["title"] == "Тестовий ресурс"
+
+
+def test_staff_section_editable_in_admin(client):
+    """Розділ «Колектив кафедри» є в адмінці і зберігається через редактор."""
+
+    response = client.get("/admin", auth=auth())
+    assert "Колектив кафедри" in response.text
+
+    data = {
+        "intro": "Тестовий вступ.",
+        "members": [
+            {
+                "group": "Штатні працівники",
+                "name": "Тестовий Викладач",
+                "rank": "к.т.н.",
+                "role": "Доцент",
+                "photo": "",
+                "cv": "",
+            }
+        ],
+    }
+    response = client.post(
+        "/admin/save-section",
+        data={
+            "section": "staff",
+            "active": "staff",
+            "data": json.dumps(data, ensure_ascii=False),
+        },
+        auth=auth(),
+    )
+    assert response.status_code == 200
+    assert "збережено" in response.text
+
+    from app import main as app_main
+
+    stored = json.loads(app_main.DATA_PATH.read_text(encoding="utf-8"))
+    assert stored["staff"]["members"][0]["name"] == "Тестовий Викладач"
+
+    assert "Тестовий Викладач" in client.get("/staff").text
 
 
 # --- 9. Порожнє питання до RAG ------------------------------------------------

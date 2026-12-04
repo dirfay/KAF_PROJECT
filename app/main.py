@@ -221,6 +221,12 @@ def question_matches_text(question: str, text: str):
 
 def search_faq(question: str, faq_list):
     q_lower = question.lower()
+    words = tokenize_question(question)
+    if not words:
+        return None, None
+
+    best_answer = None
+    best_score = 0
     for entry in faq_list:
         faq_q = str(entry.get("q", "")).strip().lower()
         faq_a = str(entry.get("a", "")).strip()
@@ -230,8 +236,14 @@ def search_faq(question: str, faq_list):
             return faq_a, "faq"
         if faq_q in q_lower:
             return faq_a, "faq"
-        if question_matches_text(question, faq_q):
-            return faq_a, "faq"
+
+        score = sum(1 for w in words if w in faq_q)
+        if score > best_score:
+            best_score = score
+            best_answer = faq_a
+
+    if best_answer:
+        return best_answer, "faq"
     return None, None
 
 
@@ -326,6 +338,108 @@ def search_section_dict(question: str, section_data: dict, section_name: str, de
         return answer, section_name
 
     return None, None
+
+
+def search_staff(question: str, staff_section):
+    if not isinstance(staff_section, dict):
+        return None, None
+
+    members = staff_section.get("members", [])
+    if not isinstance(members, list) or not members:
+        return None, None
+
+    for member in members:
+        if not isinstance(member, dict):
+            continue
+        member_text = normalize_text(member)
+        if question_matches_text(question, member_text):
+            name = member.get("name", "Працівник кафедри")
+            parts = [name]
+            if member.get("role"):
+                parts.append(member["role"])
+            if member.get("rank"):
+                parts.append(member["rank"])
+            answer = " — ".join(parts)
+            answer += "\nСторінка колективу: розділ «Колектив»."
+            return answer, f"staff: {name}"
+
+    return None, None
+
+
+def search_staff_generic(question: str, staff_section):
+    """Загальні запити на кшталт «хто викладає» (без конкретного прізвища)."""
+
+    if not isinstance(staff_section, dict):
+        return None, None
+
+    members = staff_section.get("members", [])
+    if not isinstance(members, list) or not members:
+        return None, None
+
+    if not contains_any_keyword(
+        question,
+        ("хто виклада", "хто викладач", "склад кафедри", "колектив кафедри", "працівники кафедри"),
+    ):
+        return None, None
+
+    count = len(members)
+    group_count = len(
+        {m.get("group", "") for m in members if isinstance(m, dict) and m.get("group")}
+    )
+    answer = (
+        f"На кафедрі {count} працівників, об'єднаних у {group_count} групи: "
+        "завідувачі, професори, доценти та викладачі.\n"
+        "Повний склад із посадами, науковими ступенями та посиланнями "
+        "на сторінки CV — у розділі «Колектив»."
+    )
+    return answer, "staff"
+
+
+def search_resources(question: str, resources_section):
+    """Зовнішні ресурси: графіки, вступ, документи, підтримка."""
+
+    if not isinstance(resources_section, dict):
+        return None, None
+
+    links = resources_section.get("links", [])
+    if not isinstance(links, list) or not links:
+        return None, None
+
+    if not contains_any_keyword(
+        question,
+        (
+            "графік навчального", "графіки навчального", "калькулятор",
+            "психологічн", "бібліотек", "правила прийому", "вартість навчання",
+            "підготовче відділення", "аспірантур", "зовнішн", "корисні ресурси",
+            "посилання для", "документи для вступу",
+        ),
+    ):
+        return None, None
+
+    words = set(tokenize_question(question))
+    matched = []
+    for link in links:
+        if not isinstance(link, dict):
+            continue
+        hint = f"{link.get('title', '')} {link.get('note', '')} {link.get('group', '')}"
+        if words and any(w in hint.lower() for w in words):
+            matched.append(link)
+
+    if not matched:
+        matched = [l for l in links if isinstance(l, dict)][:3]
+
+    lines = ["Корисні зовнішні ресурси:"]
+    for link in matched[:3]:
+        title = link.get("title", "Ресурс")
+        note = link.get("note", "")
+        url = link.get("url", "")
+        entry = f"— {title}" + (f": {note}" if note else "")
+        if url:
+            entry += f"\n  {url}"
+        lines.append(entry)
+
+    lines.append("Повний перелік — у розділі «Корисні ресурси».")
+    return "\n".join(lines), "resources"
 
 
 def search_news(question: str, news_list):
@@ -463,6 +577,21 @@ async def internships(request: Request):
     return render_template("internships.html", request)
 
 
+@app.get("/staff", response_class=HTMLResponse, name="staff")
+async def staff(request: Request):
+    return render_template("staff.html", request)
+
+
+@app.get("/resources", response_class=HTMLResponse, name="resources")
+async def resources(request: Request):
+    return render_template("resources.html", request)
+
+
+@app.get("/check", response_class=HTMLResponse, name="check")
+async def check(request: Request):
+    return render_template("check.html", request)
+
+
 class AskPayload(BaseModel):
     question: str
     url: Optional[str] = None
@@ -491,7 +620,20 @@ def keyword_answer(
 
     content = load_site_content()
 
+    generic_staff_answer, generic_staff_source = search_staff_generic(
+        q, content.get("staff", {})
+    )
+    if generic_staff_answer:
+        if save_log:
+            save_question_log(q, url, title, generic_staff_source, "found")
+        return {
+            "answer": generic_staff_answer,
+            "source": generic_staff_source,
+            "status": "found",
+        }
+
     checks = (
+        ("resources", search_resources, content.get("resources", {}), None),
         ("faq", search_faq, content.get("faq", []), None),
         ("contacts", search_contacts, content.get("contacts", {}), None),
         ("programs", search_programs, content.get("programs", []), None),
@@ -531,6 +673,7 @@ def keyword_answer(
                 "Інформація про розклад доступна у розділі «Розклад».",
             ),
         ),
+        ("staff", search_staff, content.get("staff", {}), None),
         ("news", search_news, content.get("news", []), None),
     )
 
@@ -562,7 +705,7 @@ async def ask_endpoint(payload: AskPayload):
     return JSONResponse(keyword_answer(payload.question, payload.url, payload.title))
 
 
-# --- Загальний пошук по сайту ---------------------------------------------
+# --- Загальний пошук по сайту ------------------------------------------------
 
 STATIC_PAGE_INDEX = (
     {"title": "Освітні програми", "route": "programs",
@@ -579,6 +722,10 @@ STATIC_PAGE_INDEX = (
      "text": "розклад пари заняття консультації екзамени сесія аудиторії"},
     {"title": "Практики та стажування", "route": "internships",
      "text": "практика стажування кар'єра партнери можливості напрями"},
+    {"title": "Колектив кафедри", "route": "staff",
+     "text": "колектив викладачі працівники склад кафедри завідувач доцент професор наукові ступені"},
+    {"title": "Корисні ресурси", "route": "resources",
+     "text": "ресурси посилання графіки навчального процесу вступ документи підтримка психологічна бібліотека"},
 )
 
 
@@ -671,6 +818,45 @@ def search_site(query: str, limit: int = 20) -> list[dict]:
             contacts,
         )
 
+    staff_section = content.get("staff", {})
+    if isinstance(staff_section, dict):
+        add(
+            "Колектив",
+            "Колектив кафедри",
+            "/staff",
+            f"{staff_section.get('intro', '')} {normalize_text(staff_section.get('members', []))}",
+        )
+
+        for member in staff_section.get("members", []):
+            if not isinstance(member, dict):
+                continue
+            add(
+                "Викладач",
+                member.get("name", "Працівник кафедри"),
+                "/staff",
+                f"{member.get('role', '')} {member.get('rank', '')} {member.get('group', '')}",
+            )
+
+    resources_section = content.get("resources", {})
+    if isinstance(resources_section, dict):
+        links = resources_section.get("links", [])
+        add(
+            "Ресурси",
+            "Корисні ресурси",
+            "/resources",
+            f"{resources_section.get('intro', '')} {normalize_text(links)}",
+        )
+
+        for link in links:
+            if not isinstance(link, dict):
+                continue
+            add(
+                "Ресурс",
+                link.get("title", "Ресурс"),
+                link.get("url", "/resources"),
+                f"{link.get('group', '')} {link.get('note', '')}",
+            )
+
     for page in STATIC_PAGE_INDEX:
         add("Сторінка", page["title"], f"/{page['route']}" if page["route"] != "home" else "/", page["text"])
 
@@ -689,7 +875,22 @@ async def search(request: Request, q: str = Query("", alias="q")):
     )
 
 
-# --- Адміністративна панель -------------------------------------------------
+# --- Адміністративна панель --------------------------------------------------
+
+def load_contact_submissions() -> list:
+    """Повідомлення з форми контактів (для адмінпанелі)."""
+
+    path = DATA_PATH.parent / "contact_submissions.json"
+    try:
+        if path.exists():
+            with open(path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, list):
+                return data
+    except Exception:
+        pass
+    return []
+
 
 def _admin_context(request: Request, **extra) -> dict:
     content = load_site_content()
@@ -698,6 +899,7 @@ def _admin_context(request: Request, **extra) -> dict:
         "content": content,
         "content_json": json.dumps(content, ensure_ascii=False, indent=2),
         "sections": SECTION_SCHEMA,
+        "submissions": load_contact_submissions(),
         "saved": False,
         "message": None,
         "error": None,
@@ -830,7 +1032,7 @@ def admin_reindex(request: Request, ok: bool = Depends(check_admin)):
     )
 
 
-# --- Стан системи -----------------------------------------------------------
+# --- Стан системи ------------------------------------------------------------
 
 @app.get("/health", name="health")
 def health():
