@@ -70,20 +70,11 @@
 		out.scrollTop = out.scrollHeight;
 	}
 
-	function appendMessage(msg, role, meta = {}) {
+	function appendMessage(msg, role) {
 		const el = document.createElement("div");
 		el.className = "kaf-msg " + (role === "user" ? "kaf-user" : "kaf-bot");
 		el.setAttribute("data-role", role);
-
-		if (role === "bot" && meta.source) {
-			const s = document.createElement("div");
-			s.className = "kaf-source";
-			s.textContent = "Джерело: " + meta.source;
-			el.innerHTML = textToHtmlWithBreaks(msg);
-			el.appendChild(s);
-		} else {
-			el.innerHTML = textToHtmlWithBreaks(msg);
-		}
+		el.innerHTML = textToHtmlWithBreaks(msg);
 
 		if (role === "bot") {
 			const tools = document.createElement("div");
@@ -167,7 +158,7 @@
 
 	let history = loadHistory();
 	if (history && history.length) {
-		history.forEach(m => appendMessage(m.text, m.role, { source: m.source }));
+		history.forEach(m => appendMessage(m.text, m.role));
 	}
 
 	function showWelcomeIfNeeded() {
@@ -243,17 +234,16 @@
 					if (t) errText += `: ${t}`;
 				}
 				appendMessage(errText, "bot");
-				history.push({ role: "bot", text: errText, source: "error" });
+				history.push({ role: "bot", text: errText });
 				saveHistory(history);
 				return;
 			}
 
 			const json = await res.json();
 			const answer = json.answer || "Відповідь не знайдена.";
-			const source = json.source || "";
 
-			appendMessage(answer, "bot", { source });
-			history.push({ role: "bot", text: answer, source });
+			appendMessage(answer, "bot");
+			history.push({ role: "bot", text: answer });
 			saveHistory(history);
 		} catch (err) {
 			const botPlaceholders2 = Array.from(out.querySelectorAll(".kaf-msg.kaf-bot"));
@@ -264,7 +254,7 @@
 
 			const errMsg = "Помилка запиту: " + (err && err.message ? err.message : String(err));
 			appendMessage(errMsg, "bot");
-			history.push({ role: "bot", text: errMsg, source: "error" });
+			history.push({ role: "bot", text: errMsg });
 			saveHistory(history);
 		} finally {
 			send.disabled = false;

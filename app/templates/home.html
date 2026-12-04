@@ -24,8 +24,13 @@
 			</p>
 
 			<p class="home-cover-note">
-				Інформація на сайті оновлюється через єдине JSON-сховище знань.
+				Актуальна інформація про навчання, науку та вступ кафедри.
 			</p>
+
+			<div class="home-cover-media">
+				<img src="{{ url_for('static', path='images/hero.jpg') }}"
+					alt="Студенти працюють із сучасними інформаційними технологіями" />
+			</div>
 
 			<div class="home-cover-actions" aria-label="Основні дії">
 				<a class="btn" href="{{ url_for('programs') }}">Освітні програми</a>
@@ -48,11 +53,6 @@
 					<span class="home-feature-text">інформаційні системи</span>
 				</div>
 			</div>
-		</div>
-
-		<div class="home-cover-media">
-			<img src="{{ url_for('static', path='images/hero.jpg') }}"
-				alt="Студенти працюють із сучасними інформаційними технологіями" />
 		</div>
 	</div>
 </section>
@@ -134,14 +134,14 @@
 	</div>
 	{% else %}
 	<div class="home-empty-card">
-		<p>Новини поки не додані до сховища знань.</p>
+		<p>Новини поки не опубліковані.</p>
 	</div>
 	{% endif %}
 </section>
 
 <section class="home-section home-knowledge" aria-labelledby="knowledge-heading">
 	<div class="home-section-header">
-		<p class="home-section-kicker">Сховище знань</p>
+		<p class="home-section-kicker">Інтелектуальний асистент</p>
 		<h2 id="knowledge-heading">Інформація сайту використовується асистентом</h2>
 	</div>
 
@@ -150,15 +150,15 @@
 			<h3>Централізовані дані</h3>
 			<p>
 				Оголошення, освітні програми, новини, контакти, вступна інформація,
-				стажування, наукова діяльність і FAQ зберігаються у структурованому
-				JSON-сховищі.
+				стажування, наукова діяльність і відповіді на типові питання зібрані
+				в єдиній базі даних сайту.
 			</p>
 		</div>
 
 		<div class="home-knowledge-card">
 			<h3>Інтелектуальний асистент</h3>
 			<p>
-				Асистент використовує локальне сховище знань для відповідей на типові
+				Асистент використовує дані сайту для відповідей на типові
 				питання абітурієнтів і користувачів сайту.
 			</p>
 		</div>

@@ -41,9 +41,9 @@
 				<li class="nav-item"><a href="{{ url_for('home') }}">Головна</a></li>
 				<li class="nav-item"><a href="{{ url_for('programs') }}">Освітні програми</a></li>
 				<li class="nav-item"><a href="{{ url_for('science') }}">Наука</a></li>
+				<li class="nav-item"><a href="{{ url_for('staff') }}">Колектив</a></li>
 				<li class="nav-item"><a href="{{ url_for('news') }}">Новини</a></li>
 				<li class="nav-item"><a href="{{ url_for('abiturients') }}">Абітурієнту</a></li>
-				<li class="nav-item"><a href="{{ url_for('schedule') }}">Розклад</a></li>
 				<li class="nav-item"><a href="{{ url_for('contacts') }}">Контакти</a></li>
 			</ul>
 		</div>
@@ -83,8 +83,11 @@
 			<div class="widget">
 				<h3>Швидкі посилання</h3>
 				<ul>
+					<li><a href="{{ url_for('check') }}">Швидка перевірка сайту</a></li>
 					<li><a href="{{ url_for('programs') }}">Програми навчання</a></li>
+					<li><a href="{{ url_for('staff') }}">Колектив кафедри</a></li>
 					<li><a href="{{ url_for('schedule') }}">Розклад занять</a></li>
+					<li><a href="{{ url_for('resources') }}">Корисні ресурси</a></li>
 					<li><a href="{{ url_for('news') }}">Останні новини</a></li>
 					<li><a href="{{ url_for('contacts') }}">Контакти</a></li>
 					<li>
@@ -129,10 +132,12 @@
 			<div class="footer-col">
 				<h4>Корисні посилання</h4>
 				<ul>
+					<li><a href="{{ url_for('check') }}">Швидка перевірка сайту</a></li>
 					<li><a href="https://kaf-ai.tntu.edu.ua" target="_blank" rel="noopener">Офіційний сайт кафедри</a>
 					</li>
 					<li><a href="{{ url_for('schedule') }}">Розклад занять</a></li>
 					<li><a href="{{ url_for('internships') }}">Практики та стажування</a></li>
+					<li><a href="{{ url_for('resources') }}">Корисні ресурси</a></li>
 				</ul>
 			</div>
 
