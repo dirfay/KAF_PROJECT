@@ -16,6 +16,9 @@ anyio==4.16.0
 h11==0.16.0
 click==8.5.1
 typing-extensions==4.16.0
+# fastapi вимагає opentelemetry-api>=1.44 без верхньої межі, а в нових
+# версіях змінилася сигнатура get_logger() — сайт падав з 500 на /health.
+opentelemetry-api==1.45.3
 
 # RAG: BM25
 rank-bm25==0.2.2
