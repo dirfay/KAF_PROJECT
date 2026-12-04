@@ -22,7 +22,7 @@ DATA_DIR = BASE_DIR / "data"
 SITE_CONTENT_PATH = DATA_DIR / "site_content.json"
 OUTPUT_PATH = DATA_DIR / "knowledge_documents.jsonl"
 
-# Розділ site_content.json → шлях сторінки сайту
+# --- Сторінки сайту → маршрути -----------------------------------------------
 ROUTES: dict[str, str] = {
     "announcement": "/",
     "news": "/news",
@@ -32,6 +32,8 @@ ROUTES: dict[str, str] = {
     "internships": "/internships",
     "science": "/science",
     "schedule": "/schedule",
+    "staff": "/staff",
+    "resources": "/resources",
     "faq": "/?assistant=1",
 }
 
@@ -44,11 +46,13 @@ SECTION_TITLES: dict[str, str] = {
     "internships": "Практики та стажування",
     "science": "Наукова діяльність",
     "schedule": "Розклад",
+    "staff": "Колектив кафедри",
+    "resources": "Корисні ресурси",
     "faq": "Питання та відповіді",
 }
 
-# Розділи, які не потрібні асистенту (налаштування, а не знання)
-SKIP_SECTIONS = {"assistant", "assistant_roster"}
+# --- Розділи, які не потрібні асистенту --------------------------------------
+SKIP_SECTIONS = {"assistant"}
 
 
 def _item_title(item: dict[str, Any]) -> str:
@@ -109,8 +113,26 @@ def _section_blocks(key: str, value: Any) -> list[tuple[str, str]]:
         return blocks
 
     if isinstance(value, dict):
-        text = _flatten_dict(value)
-        return [(title, text)] if text else []
+        blocks = []
+        scalar = {
+            key: item
+            for key, item in value.items()
+            if not (isinstance(item, list) and item and isinstance(item[0], dict))
+        }
+        text = _flatten_dict(scalar)
+        if text:
+            blocks.append((title, text))
+
+        for key, items in value.items():
+            if not (isinstance(items, list) and items and isinstance(items[0], dict)):
+                continue
+            for item in items:
+                item_title = _item_title(item) or title
+                item_text = _flatten_dict(item)
+                if item_text:
+                    blocks.append((f"{title}: {item_title}", item_text))
+
+        return blocks
 
     return []
 
@@ -153,12 +175,12 @@ def reindex() -> dict[str, Any]:
 
     started = time.perf_counter()
 
-    # 1. База знань із документів кафедри
+    # --- 1. База знань із документів кафедри --------------------------------
     import build_documents
 
     build_documents.main()
 
-    # 2. Додавання актуального контенту сайту (правки адмінки)
+    # --- 2. Актуальний контент сайту (правки адмінки) -----------------------
     content = json.loads(SITE_CONTENT_PATH.read_text(encoding="utf-8"))
     site_records = build_site_records(content)
 
@@ -170,12 +192,12 @@ def reindex() -> dict[str, Any]:
         1 for line in OUTPUT_PATH.read_text(encoding="utf-8").splitlines() if line.strip()
     )
 
-    # 3. BM25-індекс
+    # --- 3. BM25-індекс -----------------------------------------------------
     import bm25_index
 
     bm25_index.build_command()
 
-    # 4. Семантичні ембедінги
+    # --- 4. Семантичні ембедінги --------------------------------------------
     import embeddings
 
     embeddings.build_embeddings()

@@ -148,8 +148,6 @@ def main() -> None:
             for result in retrieved
         ]
 
-        # Прибираємо повтори source_id,
-        # зберігаючи першу появу.
         unique_ranked_sources = []
 
         seen = set()

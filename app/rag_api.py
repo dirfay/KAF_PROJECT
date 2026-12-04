@@ -37,9 +37,6 @@ def ask_rag(payload: AskRagPayload):
         }
 
     if not result.get("success"):
-        # Fallback: локальний keyword-пошук по site_content.json.
-        # Якщо LLM або індекс недоступні, відвідувач все одно отримує
-        # коректну відповідь із бази сайту, а не помилку.
         from app.main import keyword_answer
 
         fallback = keyword_answer(question, payload.url, payload.title)

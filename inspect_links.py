@@ -52,7 +52,6 @@ def inspect_file(file_path: Path) -> None:
         "html.parser",
     )
 
-    # Знаходимо всі посилання.
     links = []
 
     for link in soup.find_all("a"):

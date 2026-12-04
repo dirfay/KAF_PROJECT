@@ -163,8 +163,6 @@ def main() -> int:
         else:
             failed_count += 1
 
-        # Невелика пауза між запитами,
-        # щоб не створювати непотрібне навантаження на сайт.
         time.sleep(1)
 
     report_path = BASE_DIR / "data" / "download_report.json"

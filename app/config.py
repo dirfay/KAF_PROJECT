@@ -9,7 +9,6 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-# Корінь репозиторію (там лежать data/, requirements.txt, README.md)
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
@@ -41,7 +40,6 @@ def _load_env_file(path: Path) -> None:
             os.environ[key] = value
 
 
-# .env у корені проєкту (якщо є)
 _load_env_file(BASE_DIR / ".env")
 
 
@@ -63,25 +61,22 @@ def env_float(name: str, default: float) -> float:
         return default
 
 
-# --- Адміністративний доступ ---------------------------------------------
+# --- Адміністративний доступ -------------------------------------------------
 ADMIN_USER = env_str("ADMIN_USER", "admin")
 ADMIN_PASS = env_str("ADMIN_PASS", "changeme")
 ADMIN_PASSWORD_IS_DEFAULT = ADMIN_PASS == "changeme"
 
-# --- Сховище даних --------------------------------------------------------
-# Каталог із site_content.json (за замовчуванням — data/ у корені проєкту)
+# --- Сховище даних -----------------------------------------------------------
 DATA_DIR = Path(env_str("DATA_DIR", str(BASE_DIR / "data")))
 
-# --- Ollama (локальна LLM) ------------------------------------------------
+# --- Ollama (локальна LLM) ---------------------------------------------------
 OLLAMA_API_URL = env_str("OLLAMA_URL", "http://localhost:11434")
 OLLAMA_CHAT_URL = env_str(
     "OLLAMA_CHAT_URL",
     OLLAMA_API_URL.rstrip("/").replace("/api/chat", "") + "/api/chat",
 )
-OLLAMA_MODEL = env_str("OLLAMA_MODEL", "")  # порожньо = автопідбір
+OLLAMA_MODEL = env_str("OLLAMA_MODEL", "")
 OLLAMA_TIMEOUT = env_float("OLLAMA_TIMEOUT", 120.0)
-
-# Модель за замовчуванням, якщо нічого не вдалося визначити
 DEFAULT_OLLAMA_MODEL = env_str("DEFAULT_OLLAMA_MODEL", "qwen3.5:4b")
 
 
