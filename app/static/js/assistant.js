@@ -129,17 +129,12 @@
 		hint.textContent = "Спробуйте одне з питань:";
 
 		const actions = document.createElement("div");
-		actions.style.display = "flex";
-		actions.style.flexWrap = "wrap";
-		actions.style.gap = "8px";
-		actions.style.marginTop = "6px";
+		actions.className = "kaf-examples";
 
 		EXAMPLE_QUESTIONS.forEach((question) => {
 			const qBtn = document.createElement("button");
 			qBtn.type = "button";
 			qBtn.className = "btn";
-			qBtn.style.padding = "6px 10px";
-			qBtn.style.fontSize = "0.85rem";
 			qBtn.textContent = question;
 			qBtn.addEventListener("click", () => {
 				askServer(question);
@@ -184,11 +179,26 @@
 		togglePanel(isHidden);
 	});
 
+	const closeBtn = document.getElementById("kaf-chat-close");
+	if (closeBtn) {
+		closeBtn.addEventListener("click", () => togglePanel(false));
+	}
+
 	document.addEventListener("keydown", (e) => {
 		if (e.key === "Escape" && !panel.hasAttribute("hidden")) {
 			togglePanel(false);
 		}
 	});
+
+	/* --- Приховані команди (вхід в адмінку) ------------------------------ */
+	function trySecretCommand(q) {
+		const cmd = String(q || "").trim().toLowerCase();
+		if (cmd === "admin" || cmd === "/admin") {
+			window.location.href = "/admin";
+			return true;
+		}
+		return false;
+	}
 
 	async function askServer(question) {
 		if (!question || !question.trim()) return;
@@ -267,6 +277,7 @@
 	send.addEventListener("click", () => {
 		const q = input.value.trim();
 		if (!q) return;
+		if (trySecretCommand(q)) return;
 		askServer(q);
 	});
 
@@ -290,15 +301,14 @@
 		const clear = document.createElement("button");
 		clear.type = "button";
 		clear.className = "btn";
-		clear.style.fontSize = "0.85rem";
-		clear.style.padding = "4px 8px";
-		clear.style.marginLeft = "8px";
 		clear.textContent = "Очистити";
 		clear.addEventListener("click", () => {
 			if (!confirm("Видалити історію чату в поточній сесії?")) return;
 			clearChat();
 		});
-		hdr.appendChild(clear);
+		const actions = hdr.querySelector(".kaf-header-actions");
+		if (actions) actions.insertBefore(clear, actions.firstChild);
+		else hdr.appendChild(clear);
 	})();
 
 	if (!panel.hasAttribute("hidden")) {

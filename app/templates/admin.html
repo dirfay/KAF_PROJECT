@@ -71,7 +71,7 @@
 				class="admin-tab{% if active == 'raw' %} is-active{% endif %}"
 				data-tab="raw"
 				aria-selected="{{ 'true' if active == 'raw' else 'false' }}">
-				Для досвідчених (JSON)
+				JSON
 			</button>
 			<button type="button"
 				class="admin-tab{% if active == 'index' %} is-active{% endif %}"
@@ -140,20 +140,30 @@
 						<div class="admin-records" data-records="{{ field.name }}">
 							<div class="admin-record-row admin-record-template" data-record-template hidden>
 								{% for sub in field.fields %}
-								<input class="admin-input" type="text" data-sub="{{ sub.name }}" value="" />
+								<div class="admin-record-field">
+									<label class="admin-editor-label">{{ sub.label }}</label>
+									{% if sub.type == 'textarea' %}
+									<textarea class="admin-input admin-textarea" rows="4" data-sub="{{ sub.name }}"></textarea>
+									{% else %}
+									<input class="admin-input" type="text" data-sub="{{ sub.name }}" value="" />
+									{% endif %}
+								</div>
 								{% endfor %}
 								<button type="button" class="btn btn-secondary admin-record-remove" aria-label="Видалити">✕</button>
 							</div>
-													<div class="admin-records-head">
-														{% for sub in field.fields %}<span>{{ sub.label }}</span>{% endfor %}
-														<span></span>
-													</div>
 							<div class="admin-records-body" data-records-body>
 								{% for item in (field_value if field_value is iterable and field_value is not string else []) %}
 								<div class="admin-record-row">
 									{% for sub in field.fields %}
-									<input class="admin-input" type="text" data-sub="{{ sub.name }}"
-										value="{{ item.get(sub.name, '') if item is mapping else '' }}" />
+									<div class="admin-record-field">
+										<label class="admin-editor-label">{{ sub.label }}</label>
+										{% if sub.type == 'textarea' %}
+										<textarea class="admin-input admin-textarea" rows="4" data-sub="{{ sub.name }}">{{ item.get(sub.name, '') if item is mapping else '' }}</textarea>
+										{% else %}
+										<input class="admin-input" type="text" data-sub="{{ sub.name }}"
+											value="{{ item.get(sub.name, '') if item is mapping else '' }}" />
+										{% endif %}
+									</div>
 									{% endfor %}
 									<button type="button" class="btn btn-secondary admin-record-remove" aria-label="Видалити">✕</button>
 								</div>
@@ -174,29 +184,35 @@
 				<div class="admin-records admin-records-main" data-records="__main__">
 					<div class="admin-record-row admin-record-template" data-record-template hidden>
 						{% for field in section.fields %}
-						{% if field.type == 'list' %}
-						<textarea class="admin-input admin-textarea" rows="3" data-sub="{{ field.name }}" data-subkind="list"></textarea>
-						{% else %}
-						<input class="admin-input" type="text" data-sub="{{ field.name }}" value="" />
-						{% endif %}
+						<div class="admin-record-field">
+							<label class="admin-editor-label">{{ field.label }}</label>
+							{% if field.type == 'list' %}
+							<textarea class="admin-input admin-textarea" rows="4" data-sub="{{ field.name }}" data-subkind="list"></textarea>
+							{% elif field.type == 'textarea' %}
+							<textarea class="admin-input admin-textarea" rows="4" data-sub="{{ field.name }}"></textarea>
+							{% else %}
+							<input class="admin-input" type="text" data-sub="{{ field.name }}" value="" />
+							{% endif %}
+						</div>
 						{% endfor %}
 						<button type="button" class="btn btn-secondary admin-record-remove" aria-label="Видалити">✕</button>
-					</div>
-					<div class="admin-records-head">
-						{% for field in section.fields %}<span>{{ field.label }}</span>{% endfor %}
-						<span></span>
 					</div>
 					<div class="admin-records-body" data-records-body>
 						{% for item in (value if value is iterable and value is not string else []) %}
 						<div class="admin-record-row">
 							{% for field in section.fields %}
-							{% if field.type == 'list' %}
-							<textarea class="admin-input admin-textarea" rows="3" data-sub="{{ field.name }}"
-								data-subkind="list">{% set fv = item.get(field.name, []) if item is mapping else [] %}{% if fv is iterable and fv is not string %}{{ fv | join('\n') }}{% endif %}</textarea>
-							{% else %}
-							<input class="admin-input" type="text" data-sub="{{ field.name }}"
-								value="{{ item.get(field.name, '') if item is mapping else '' }}" />
-							{% endif %}
+							<div class="admin-record-field">
+								<label class="admin-editor-label">{{ field.label }}</label>
+								{% if field.type == 'list' %}
+								<textarea class="admin-input admin-textarea" rows="4" data-sub="{{ field.name }}"
+									data-subkind="list">{% set fv = item.get(field.name, []) if item is mapping else [] %}{% if fv is iterable and fv is not string %}{{ fv | join('\n') }}{% endif %}</textarea>
+								{% elif field.type == 'textarea' %}
+								<textarea class="admin-input admin-textarea" rows="4" data-sub="{{ field.name }}">{{ item.get(field.name, '') if item is mapping else '' }}</textarea>
+								{% else %}
+								<input class="admin-input" type="text" data-sub="{{ field.name }}"
+									value="{{ item.get(field.name, '') if item is mapping else '' }}" />
+								{% endif %}
+							</div>
 							{% endfor %}
 							<button type="button" class="btn btn-secondary admin-record-remove" aria-label="Видалити">✕</button>
 						</div>

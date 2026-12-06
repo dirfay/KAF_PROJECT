@@ -354,27 +354,6 @@ def test_resources_page_renders(client):
     assert "site_content" not in response.text
 
 
-def test_check_page_renders(client):
-    """Сторінка «Швидка перевірка» відкривається і містить усі блоки діагностики."""
-
-    response = client.get("/check")
-    assert response.status_code == 200
-    assert "Швидка перевірка сайту" in response.text
-    assert "check-run" in response.text
-    assert "check-pages" in response.text
-    assert "check-system" in response.text
-    assert "js/check.js" in response.text
-    assert "data/" not in response.text
-    assert "site_content" not in response.text
-
-
-def test_check_page_linked_from_sidebar_and_footer(client):
-    """Сторінка перевірки доступна з бічної панелі та підвалу."""
-
-    home_html = client.get("/").text
-    assert home_html.count("/check\"") >= 2
-
-
 def test_resources_in_nav_and_search(client):
     """Посилання «Ресурси» є в меню, і сторінка знаходиться через пошук."""
 

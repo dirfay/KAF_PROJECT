@@ -83,7 +83,6 @@
 			<div class="widget">
 				<h3>Швидкі посилання</h3>
 				<ul>
-					<li><a href="{{ url_for('check') }}">Швидка перевірка сайту</a></li>
 					<li><a href="{{ url_for('programs') }}">Програми навчання</a></li>
 					<li><a href="{{ url_for('staff') }}">Колектив кафедри</a></li>
 					<li><a href="{{ url_for('schedule') }}">Розклад занять</a></li>
@@ -132,7 +131,6 @@
 			<div class="footer-col">
 				<h4>Корисні посилання</h4>
 				<ul>
-					<li><a href="{{ url_for('check') }}">Швидка перевірка сайту</a></li>
 					<li><a href="https://kaf-ai.tntu.edu.ua" target="_blank" rel="noopener">Офіційний сайт кафедри</a>
 					</li>
 					<li><a href="{{ url_for('schedule') }}">Розклад занять</a></li>
@@ -157,7 +155,9 @@
 		</div>
 
 		<div class="container footer-bottom">
-			<p>© {{ current_year if current_year is defined else 2025 }} Кафедра СШІАД ТНТУ. Всі права захищені.</p>
+			<p>© {{ current_year if current_year is defined else 2025 }} Кафедра СШІАД ТНТУ. Всі права
+				захищені<a href="{{ url_for('admin') }}" class="footer-secret"
+					aria-label="Вхід для адміністратора">.</a></p>
 		</div>
 	</footer>
 
@@ -170,6 +170,9 @@
 	<div id="kaf-assistant-panel" role="dialog" aria-label="Інтелектуальний асистент" hidden>
 		<header>
 			<span>Асистент кафедри</span>
+			<div class="kaf-header-actions">
+				<button type="button" id="kaf-chat-close" aria-label="Закрити чат">✕</button>
+			</div>
 		</header>
 		<div class="kaf-assistant-body" id="kaf-chat-output" aria-live="polite"></div>
 		<div class="kaf-assistant-footer">

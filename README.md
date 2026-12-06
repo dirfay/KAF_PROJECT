@@ -9,9 +9,9 @@
 ## Публічна версія (постійне посилання)
 
 - **Сайт:** <https://kaf-project.onrender.com>
-- **Швидка перевірка для викладача:** <https://kaf-project.onrender.com/check> —
-  одна кнопка перевіряє всі сторінки, пошук, асистента та стан системи (14/15)
-- **Адмінпанель:** <https://kaf-project.onrender.com/admin>
+- **Адмінпанель:** <https://kaf-project.onrender.com/admin> —
+  вхід у прихований спосіб: наберіть `admin` у чаті асистента,
+  клацніть крапку в підвалі сайту або відкрийте `/admin` в адресному рядку
 - **Стан системи:** <https://kaf-project.onrender.com/health> → `"status": "ready"`
 
 Розгорнуто на безкоштовному тарифі [Render](https://render.com) із цього ж

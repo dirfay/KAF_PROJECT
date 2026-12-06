@@ -62,9 +62,14 @@
 
 		<div class="staff-grid">
 			{% for member in members if member.group == group %}
+			{% set name_parts = member.name.split() %}
 			<article class="staff-card">
 				{% if member.photo %}
 				<img class="staff-card-photo" src="{{ member.photo }}" alt="Фото: {{ member.name }}" loading="lazy" />
+				{% else %}
+				<div class="staff-card-photo staff-card-photo-empty" role="img" aria-label="Фото: {{ member.name }}">
+					{{ (name_parts[0][:1] if name_parts else '') ~ (name_parts[1][:1] if name_parts | length > 1 else '') }}
+				</div>
 				{% endif %}
 
 				<div class="staff-card-body">

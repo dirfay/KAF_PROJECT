@@ -604,11 +604,6 @@ async def resources(request: Request):
     return render_template("resources.html", request)
 
 
-@app.get("/check", response_class=HTMLResponse, name="check")
-async def check(request: Request):
-    return render_template("check.html", request)
-
-
 class AskPayload(BaseModel):
     question: str
     url: Optional[str] = None
