@@ -967,6 +967,7 @@ def admin_save_section(
     try:
         with open(DATA_PATH, "w", encoding="utf-8") as f:
             json.dump(content, f, ensure_ascii=False, indent=2)
+            f.write("\n")
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Не вдалося зберегти: {exc}")
 
@@ -990,7 +991,7 @@ def admin_save(
     content: str = Form(None),
     ok: bool = Depends(check_admin),
 ):
-    """Збереження повного JSON (вкладка «Для досвідчених»)."""
+    """Збереження повного JSON (вкладка «JSON»)."""
 
     raw = json_text if json_text is not None else content
 
@@ -1008,6 +1009,7 @@ def admin_save(
 
     with open(DATA_PATH, "w", encoding="utf-8") as f:
         json.dump(parsed, f, ensure_ascii=False, indent=2)
+        f.write("\n")
 
     return admin_response(
         request,
