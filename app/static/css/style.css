@@ -1196,12 +1196,25 @@ iframe {
 	margin-top: 6px;
 }
 
+/* Специфічність вища за «.kaf-msg .btn { height: 32px }», інакше
+   дворядкове питання не вміщується у фіксовану висоту */
+.kaf-msg .kaf-examples .btn,
 .kaf-examples .btn {
+	height: auto;
+	min-height: 34px;
 	padding: 8px 12px;
 	font-size: 0.85rem;
 	line-height: 1.35;
-	text-align: left;
+	text-align: center;
 	white-space: normal;
+	align-items: center;
+	overflow-wrap: anywhere;
+}
+
+/* Вітальний блок із прикладами — на всю ширину панелі,
+   щоб питання не переносилися зайвий раз */
+.kaf-welcome {
+	max-width: 100%;
 }
 
 .kaf-assistant-body {

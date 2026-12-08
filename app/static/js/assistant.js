@@ -110,7 +110,7 @@
 
 	function appendWelcomeBlock() {
 		const wrap = document.createElement("div");
-		wrap.className = "kaf-msg kaf-bot";
+		wrap.className = "kaf-msg kaf-bot kaf-welcome";
 		wrap.setAttribute("data-role", "bot");
 
 		const title = document.createElement("div");
