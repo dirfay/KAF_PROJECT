@@ -12,6 +12,7 @@ from pydantic import BaseModel
 from typing import Optional
 from fastapi import FastAPI, Request, Form, HTTPException, Depends, Query
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.routing import APIRoute
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
@@ -46,7 +47,17 @@ async def lifespan(_: FastAPI):
     yield
 
 
+class HeadAPIRoute(APIRoute):
+    """Маршрут, що дозволяє HEAD для GET-запитів (моніторинг, curl -I)."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if "GET" in self.methods:
+            self.methods.add("HEAD")
+
+
 app = FastAPI(title="KAF Project Demo", lifespan=lifespan)
+app.router.route_class = HeadAPIRoute
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 

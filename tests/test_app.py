@@ -101,6 +101,13 @@ def test_health_ready(client):
     assert payload["checks"]["knowledge"]["ok"] is True
 
 
+def test_head_requests_allowed(client):
+    """HEAD-запити мають повертати 200 (моніторинг, curl -I)."""
+    for path in ("/", "/news", "/schedule"):
+        response = client.head(path)
+        assert response.status_code == 200, path
+
+
 # --- 3. Адмінка: авторизація ------------------------------------------------
 
 
