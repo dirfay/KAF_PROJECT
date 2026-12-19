@@ -12,3 +12,5 @@ __pycache__/
 data/contact_submissions.json
 data/question_logs.json
 demo_tools/cloudflared.exe
+THESIS_MATERIALS.zip
+THESIS_EXTRA.zip

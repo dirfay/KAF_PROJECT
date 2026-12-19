@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1010" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5a6b7c"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2f855a"/>
+    </marker>
+  </defs>
+
+  <rect width="1440" height="1010" fill="#f5f7fa"/>
+
+  <text x="720" y="36" text-anchor="middle" font-size="23" font-weight="bold" fill="#0f3a5f">Архітектура інформаційної системи кафедри (KAF_PROJECT)</text>
+  <text x="720" y="60" text-anchor="middle" font-size="13" fill="#5a6672">FastAPI · Jinja2 (SSR) · BM25 + семантичний пошук + RRF · RAG-генерація через Ollama (Qwen3.5)</text>
+
+  <!-- ================= Користувач ================= -->
+  <g>
+    <rect x="30" y="86" width="300" height="430" rx="12" fill="#ffffff" stroke="#c3cedb"/>
+    <rect x="30" y="86" width="300" height="40" rx="12" fill="#0f3a5f"/>
+    <rect x="30" y="114" width="300" height="12" fill="#0f3a5f"/>
+    <text x="180" y="112" text-anchor="middle" font-size="15" font-weight="bold" fill="#ffffff">Браузер користувача</text>
+
+    <rect x="48" y="142" width="264" height="72" rx="8" fill="#eef4fb" stroke="#8fb3d9"/>
+    <text x="180" y="164" text-anchor="middle" font-size="13" font-weight="bold" fill="#12395b">Сторінки сайту (SSR)</text>
+    <text x="180" y="184" text-anchor="middle" font-size="11.5" fill="#3d566e">Головна · Програми · Колектив · Новини</text>
+    <text x="180" y="201" text-anchor="middle" font-size="11.5" fill="#3d566e">Розклад · Ресурси · Наука · Контакти</text>
+
+    <rect x="48" y="226" width="264" height="64" rx="8" fill="#ffffff" stroke="#c3cedb"/>
+    <text x="180" y="248" text-anchor="middle" font-size="13" font-weight="bold" fill="#12395b">Звичайний пошук</text>
+    <text x="180" y="268" text-anchor="middle" font-size="11.5" fill="#3d566e">GET /search — пошук за підрядком</text>
+    <text x="180" y="283" text-anchor="middle" font-size="11.5" fill="#3d566e">у контенті сайту, зі снипетами</text>
+
+    <rect x="48" y="302" width="264" height="72" rx="8" fill="#eef4fb" stroke="#8fb3d9"/>
+    <text x="180" y="324" text-anchor="middle" font-size="13" font-weight="bold" fill="#12395b">Веб-асистент (чат)</text>
+    <text x="180" y="344" text-anchor="middle" font-size="11.5" fill="#3d566e">assistant.js → POST /ask-rag</text>
+    <text x="180" y="361" text-anchor="middle" font-size="11.5" fill="#3d566e">відповідь + метод + джерела</text>
+
+    <rect x="48" y="386" width="264" height="60" rx="8" fill="#ffffff" stroke="#c3cedb"/>
+    <text x="180" y="408" text-anchor="middle" font-size="13" font-weight="bold" fill="#12395b">Адмінпанель</text>
+    <text x="180" y="428" text-anchor="middle" font-size="11.5" fill="#3d566e">HTTP Basic Auth · редактори розділів</text>
+
+    <rect x="48" y="458" width="264" height="44" rx="8" fill="#ffffff" stroke="#c3cedb"/>
+    <text x="180" y="485" text-anchor="middle" font-size="13" font-weight="bold" fill="#12395b">Форма контактів → повідомлення</text>
+  </g>
+
+  <line x1="330" y1="250" x2="414" y2="250" stroke="#5a6b7c" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="372" y="240" text-anchor="middle" font-size="11.5" fill="#5a6b7c">HTTP(S)</text>
+
+  <!-- ================= FastAPI ================= -->
+  <g>
+    <rect x="420" y="86" width="560" height="654" rx="12" fill="#ffffff" stroke="#c3cedb"/>
+    <rect x="420" y="86" width="560" height="40" rx="12" fill="#0f3a5f"/>
+    <rect x="420" y="114" width="560" height="12" fill="#0f3a5f"/>
+    <text x="700" y="112" text-anchor="middle" font-size="15" font-weight="bold" fill="#ffffff">Сервер: FastAPI (app/main.py)</text>
+
+    <rect x="440" y="142" width="252" height="70" rx="8" fill="#f0f3f7" stroke="#c3cedb"/>
+    <text x="566" y="164" text-anchor="middle" font-size="13" font-weight="bold" fill="#12395b">Маршрути сторінок</text>
+    <text x="566" y="184" text-anchor="middle" font-size="11.5" fill="#3d566e">SSR-шаблони Jinja2 · /health</text>
+    <text x="566" y="200" text-anchor="middle" font-size="11.5" fill="#3d566e">GET /search · статичні файли</text>
+
+    <rect x="708" y="142" width="252" height="70" rx="8" fill="#f0f3f7" stroke="#c3cedb"/>
+    <text x="834" y="164" text-anchor="middle" font-size="13" font-weight="bold" fill="#12395b">Адмін-API</text>
+    <text x="834" y="184" text-anchor="middle" font-size="11.5" fill="#3d566e">збереження розділів і JSON</text>
+    <text x="834" y="200" text-anchor="middle" font-size="11.5" fill="#3d566e">POST /admin/reindex</text>
+
+    <rect x="440" y="228" width="520" height="496" rx="10" fill="#eef4fb" stroke="#8fb3d9"/>
+    <text x="700" y="254" text-anchor="middle" font-size="14" font-weight="bold" fill="#12395b">/ask-rag — RAG-конвеєр (rag.py, retrieval_pipeline.py)</text>
+
+    <rect x="458" y="270" width="484" height="132" rx="8" fill="#ffffff" stroke="#8fb3d9"/>
+    <text x="700" y="292" text-anchor="middle" font-size="13" font-weight="bold" fill="#12395b">1. Гібридний пошук (hybrid_search.py)</text>
+    <rect x="474" y="304" width="150" height="84" rx="7" fill="#f7fafc" stroke="#b9c7d6"/>
+    <text x="549" y="328" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#12395b">BM25</text>
+    <text x="549" y="348" text-anchor="middle" font-size="11" fill="#3d566e">bm25_index.py</text>
+    <text x="549" y="365" text-anchor="middle" font-size="11" fill="#3d566e">лексичний рівень</text>
+    <rect x="640" y="304" width="150" height="84" rx="7" fill="#f7fafc" stroke="#b9c7d6"/>
+    <text x="715" y="328" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#12395b">Семантичний</text>
+    <text x="715" y="348" text-anchor="middle" font-size="11" fill="#3d566e">bge-m3 (sentence-</text>
+    <text x="715" y="365" text-anchor="middle" font-size="11" fill="#3d566e">transformers)</text>
+    <rect x="806" y="304" width="120" height="84" rx="7" fill="#e7f3ec" stroke="#8fc3a4"/>
+    <text x="866" y="334" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#2f855a">RRF, k=60</text>
+    <text x="866" y="356" text-anchor="middle" font-size="11" fill="#3d566e">злиття рангів</text>
+    <text x="866" y="373" text-anchor="middle" font-size="11" fill="#3d566e">→ топ-5</text>
+
+    <rect x="458" y="416" width="484" height="64" rx="8" fill="#ffffff" stroke="#8fb3d9"/>
+    <text x="700" y="442" text-anchor="middle" font-size="13" font-weight="bold" fill="#12395b">2. Формування контексту</text>
+    <text x="700" y="464" text-anchor="middle" font-size="11.5" fill="#3d566e">топ-5 фрагментів → компактний prompt</text>
+
+    <rect x="458" y="494" width="484" height="94" rx="8" fill="#ffffff" stroke="#8fb3d9"/>
+    <text x="700" y="520" text-anchor="middle" font-size="13" font-weight="bold" fill="#12395b">3. Генерація відповіді</text>
+    <text x="700" y="542" text-anchor="middle" font-size="11.5" fill="#3d566e">Ollama /api/chat · модель qwen3.5:4b · think: false</text>
+    <text x="700" y="560" text-anchor="middle" font-size="11.5" fill="#3d566e">відповідь + джерела (назва, URL, RRF-скор)</text>
+
+    <rect x="458" y="602" width="484" height="76" rx="8" fill="#fdf5ec" stroke="#e0b088" stroke-dasharray="6 4"/>
+    <text x="700" y="628" text-anchor="middle" font-size="13" font-weight="bold" fill="#9c5a1e">Фолбек (Ollama недоступна)</text>
+    <text x="700" y="650" text-anchor="middle" font-size="11.5" fill="#7a4a1c">резервний ключовий пошук keyword_answer</text>
+    <text x="700" y="667" text-anchor="middle" font-size="11.5" fill="#7a4a1c">у UI чесно підписано «Резервний пошук»</text>
+
+    <text x="700" y="706" text-anchor="middle" font-size="11.5" fill="#5a6672">Відповідь API: answer · sources[] · retrieval_method · model · latency</text>
+  </g>
+
+  <!-- ================= Дані ================= -->
+  <g>
+    <rect x="1060" y="86" width="350" height="248" rx="12" fill="#fffaf0" stroke="#e0c97f"/>
+    <rect x="1060" y="86" width="350" height="40" rx="12" fill="#a97c1e"/>
+    <rect x="1060" y="114" width="350" height="12" fill="#a97c1e"/>
+    <text x="1235" y="112" text-anchor="middle" font-size="15" font-weight="bold" fill="#ffffff">Сховище даних (data/)</text>
+    <text x="1080" y="156" font-size="12.5" font-weight="bold" fill="#6b4e10">site_content.json</text>
+    <text x="1080" y="174" font-size="11.5" fill="#7a6a45">контент сайту (редактується в адмінці)</text>
+    <text x="1080" y="204" font-size="12.5" font-weight="bold" fill="#6b4e10">knowledge_documents.jsonl</text>
+    <text x="1080" y="222" font-size="11.5" fill="#7a6a45">база знань асистента — 208 записів</text>
+    <text x="1080" y="252" font-size="12.5" font-weight="bold" fill="#6b4e10">bm25_index.json</text>
+    <text x="1080" y="270" font-size="11.5" fill="#7a6a45">BM25-індекс для лексичного пошуку</text>
+    <text x="1080" y="300" font-size="12.5" font-weight="bold" fill="#6b4e10">embeddings.json</text>
+    <text x="1080" y="318" font-size="11.5" fill="#7a6a45">вектори документів (bge-m3)</text>
+  </g>
+
+  <line x1="980" y1="180" x2="1054" y2="180" stroke="#5a6b7c" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="1017" y="170" text-anchor="middle" font-size="11.5" fill="#5a6b7c">запис/читання</text>
+
+  <!-- ================= Переіндексація ================= -->
+  <g>
+    <rect x="1060" y="364" width="350" height="164" rx="12" fill="#ffffff" stroke="#c3cedb"/>
+    <rect x="1060" y="364" width="350" height="40" rx="12" fill="#4a6785"/>
+    <rect x="1060" y="392" width="350" height="12" fill="#4a6785"/>
+    <text x="1235" y="390" text-anchor="middle" font-size="15" font-weight="bold" fill="#ffffff">Переіндексація (reindex.py)</text>
+    <text x="1080" y="434" font-size="12.5" fill="#3d566e">Кнопка «Оновити індекс» в адмінпанелі</text>
+    <text x="1080" y="458" font-size="12" fill="#3d566e">PDF/HTML-документи + site_content</text>
+    <text x="1080" y="478" font-size="12" fill="#3d566e">→ база знань → BM25 → ембедінги</text>
+    <text x="1080" y="506" font-size="12.5" font-weight="bold" fill="#2f855a">208 записів · ~9 с · детерміновано</text>
+  </g>
+  <line x1="1235" y1="364" x2="1235" y2="340" stroke="#5a6b7c" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="1250" y="356" font-size="11.5" fill="#5a6b7c">оновлює</text>
+
+  <!-- ================= Ollama ================= -->
+  <g>
+    <rect x="1060" y="564" width="350" height="176" rx="12" fill="#f0f7f2" stroke="#8fc3a4"/>
+    <rect x="1060" y="564" width="350" height="40" rx="12" fill="#2f855a"/>
+    <rect x="1060" y="592" width="350" height="12" fill="#2f855a"/>
+    <text x="1235" y="590" text-anchor="middle" font-size="15" font-weight="bold" fill="#ffffff">Локальна LLM-служба (Ollama)</text>
+    <text x="1080" y="636" font-size="12.5" font-weight="bold" fill="#1f5c3d">qwen3.5:4b</text>
+    <text x="1080" y="656" font-size="11.5" fill="#3d566e">генерація відповідей /api/chat</text>
+    <text x="1080" y="684" font-size="12.5" font-weight="bold" fill="#1f5c3d">Поріг: ~1–3 с на відповідь (теплий)</text>
+    <text x="1080" y="706" font-size="11.5" fill="#3d566e">холодний старт — до ~60 с (перший запит)</text>
+    <text x="1080" y="730" font-size="11.5" fill="#3d566e">keep_alive: 10 хв</text>
+  </g>
+
+  <line x1="980" y1="640" x2="1054" y2="640" stroke="#2f855a" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <line x1="1054" y1="668" x2="980" y2="668" stroke="#2f855a" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <text x="1017" y="630" text-anchor="middle" font-size="11.5" fill="#2f855a">/api/chat</text>
+  <text x="1017" y="686" text-anchor="middle" font-size="11.5" fill="#2f855a">відповідь</text>
+
+  <!-- ================= Середовища ================= -->
+  <text x="720" y="790" text-anchor="middle" font-size="15" font-weight="bold" fill="#0f3a5f">Середовища демонстрації</text>
+
+  <g>
+    <rect x="30" y="806" width="440" height="176" rx="12" fill="#f0f7f2" stroke="#8fc3a4"/>
+    <rect x="30" y="806" width="440" height="36" rx="12" fill="#2f855a"/>
+    <rect x="30" y="830" width="440" height="12" fill="#2f855a"/>
+    <text x="250" y="830" text-anchor="middle" font-size="14.5" font-weight="bold" fill="#ffffff">Локально (ноутбук) — http://127.0.0.1:8000</text>
+    <text x="50" y="874" font-size="12.5" fill="#1f5c3d">• Повний RAG: гібридний пошук + генерація + джерела</text>
+    <text x="50" y="898" font-size="12.5" fill="#1f5c3d">• Адмінпанель, редагування, переіндексація</text>
+    <text x="50" y="922" font-size="12.5" fill="#1f5c3d">• Працює навіть без інтернету (автономно)</text>
+    <text x="50" y="950" font-size="12" font-weight="bold" fill="#2f855a">Надійність: висока — основний спосіб демонстрації</text>
+  </g>
+
+  <g>
+    <rect x="500" y="806" width="440" height="176" rx="12" fill="#eef4fb" stroke="#8fb3d9"/>
+    <rect x="500" y="806" width="440" height="36" rx="12" fill="#12395b"/>
+    <rect x="500" y="830" width="440" height="12" fill="#12395b"/>
+    <text x="720" y="830" text-anchor="middle" font-size="14.5" font-weight="bold" fill="#ffffff">Публічний тунель (demo_tools) — https://…trycloudflare.com</text>
+    <text x="520" y="874" font-size="12.5" fill="#12395b">• Той самий повний RAG з будь-якого комп'ютера</text>
+    <text x="520" y="898" font-size="12.5" fill="#12395b">• Потрібен увімкнений ноутбук і інтернет</text>
+    <text x="520" y="922" font-size="12.5" fill="#12395b">• Запуск одним кліком START_DEMO.bat</text>
+    <text x="520" y="950" font-size="12" font-weight="bold" fill="#12395b">Призначення: RAG-демо на чужому ПК</text>
+  </g>
+
+  <g>
+    <rect x="970" y="806" width="440" height="176" rx="12" fill="#fdf5ec" stroke="#e0b088"/>
+    <rect x="970" y="806" width="440" height="36" rx="12" fill="#b35a1e"/>
+    <rect x="970" y="830" width="440" height="12" fill="#b35a1e"/>
+    <text x="1190" y="830" text-anchor="middle" font-size="14.5" font-weight="bold" fill="#ffffff">Render (free) — https://kaf-project.onrender.com</text>
+    <text x="990" y="874" font-size="12.5" fill="#7a4a1c">• Сайт, навігація, пошук, адмінка, асистент</text>
+    <text x="990" y="898" font-size="12.5" fill="#7a4a1c">• Ollama недоступна (free: 512 МБ) → резервний пошук</text>
+    <text x="990" y="922" font-size="12.5" fill="#7a4a1c">• Семантичний шар вимкнено (важкі ML-залежності)</text>
+    <text x="990" y="950" font-size="12" font-weight="bold" fill="#b35a1e">Призначення: постійна публічна адреса сайту</text>
+  </g>
+</svg>

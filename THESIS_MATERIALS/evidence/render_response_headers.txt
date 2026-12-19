@@ -1,0 +1,13 @@
+HTTP/1.1 200 OK
+Date: Mon, 14 Dec 2026 11:42:22 GMT
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+cf-cache-status: DYNAMIC
+rndr-id: 2eda8f44-1b21-4ea9
+Server: cloudflare
+vary: Accept-Encoding
+x-render-origin-server: uvicorn
+CF-RAY: a69cf1e099e077aa-KBP
+alt-svc: h3=":443"; ma=86400
+
