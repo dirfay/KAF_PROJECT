@@ -1284,6 +1284,52 @@ iframe {
 	font-size: 0.9rem;
 }
 
+/* --- Метадані та джерела відповіді асистента --- */
+
+.kaf-answer-extras {
+	margin-top: 8px;
+}
+
+.kaf-answer-meta {
+	padding-top: 6px;
+	border-top: 1px dashed var(--border-soft);
+	color: var(--text-muted);
+	font-size: 0.78rem;
+	line-height: 1.4;
+}
+
+.kaf-sources {
+	margin-top: 8px;
+	padding-top: 6px;
+	border-top: 1px solid var(--border-soft);
+	font-size: 0.85rem;
+}
+
+.kaf-sources-title {
+	margin-bottom: 2px;
+	font-weight: 600;
+	color: #13293d;
+}
+
+.kaf-sources ol {
+	margin: 0;
+	padding-left: 18px;
+}
+
+.kaf-sources li {
+	margin: 3px 0;
+}
+
+.kaf-sources a {
+	color: var(--brand-600);
+}
+
+.kaf-source-score {
+	margin-left: 6px;
+	color: var(--text-muted);
+	font-size: 0.72rem;
+}
+
 .kaf-msg .btn,
 .kaf-bot .btn,
 .kaf-user .btn {

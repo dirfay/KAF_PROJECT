@@ -479,3 +479,64 @@ def test_ask_rag_end_to_end(client):
     payload = response.json()
     assert payload["success"] is True
     assert payload["answer"]
+
+
+# --- 11. Схема відповіді /ask-rag для UI (метод, джерела) ----------------------
+
+
+def test_ask_rag_fallback_schema_for_ui(client, monkeypatch):
+    """Фолбек: UI отримує sources (список) і retrieval_method."""
+
+    import app.rag_api as rag_api
+
+    def _unavailable(*args, **kwargs):
+        raise RuntimeError("Ollama недоступна (тест фолбеку)")
+
+    monkeypatch.setattr(rag_api, "answer_with_rag", _unavailable)
+
+    response = client.post("/ask-rag", json={"question": "Тестове питання"})
+    assert response.status_code == 200
+
+    payload = response.json()
+    assert payload["success"] is True
+    assert payload["fallback"] is True
+    assert payload["retrieval_method"] == "keyword_fallback"
+    assert isinstance(payload["sources"], list)
+    assert payload["answer"]
+
+
+def test_ask_rag_sources_passed_to_ui(client, monkeypatch):
+    """Успіх: джерела з назвами та RRF-скорами потрапляють у відповідь."""
+
+    import app.rag_api as rag_api
+
+    fake_result = {
+        "success": True,
+        "answer": "Тестова відповідь асистента.",
+        "model": "test-model",
+        "retrieval_method": "hybrid_rrf",
+        "retrieval_latency_seconds": 0.1,
+        "generation_latency_seconds": 0.2,
+        "latency_seconds": 0.3,
+        "sources": [
+            {
+                "source_id": "programs",
+                "title": "Освітні програми",
+                "url": "/programs",
+                "score": 0.05,
+            }
+        ],
+    }
+
+    monkeypatch.setattr(rag_api, "answer_with_rag", lambda *a, **k: fake_result)
+
+    response = client.post("/ask-rag", json={"question": "Тестове питання"})
+    assert response.status_code == 200
+
+    payload = response.json()
+    assert payload["retrieval_method"] == "hybrid_rrf"
+    assert payload["answer"] == "Тестова відповідь асистента."
+    assert payload["model"] == "test-model"
+    assert len(payload["sources"]) == 1
+    assert payload["sources"][0]["title"] == "Освітні програми"
+    assert payload["sources"][0]["score"] == 0.05

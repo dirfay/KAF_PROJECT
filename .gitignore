@@ -11,3 +11,4 @@ __pycache__/
 
 data/contact_submissions.json
 data/question_logs.json
+demo_tools/cloudflared.exe

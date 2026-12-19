@@ -70,11 +70,96 @@
 		out.scrollTop = out.scrollHeight;
 	}
 
-	function appendMessage(msg, role) {
+	// --- Метадані та джерела відповіді асистента ---
+
+	function methodLabel(extras) {
+		if (extras.fallback || extras.retrieval_method === "keyword_fallback") {
+			return "Резервний ключовий пошук (генеративна модель недоступна)";
+		}
+		if (extras.retrieval_method === "hybrid_rrf") {
+			return "Гібридний пошук: BM25 + семантичний (злиття RRF)";
+		}
+		return extras.retrieval_method || "";
+	}
+
+	function safeSourceUrl(url) {
+		if (typeof url !== "string") return "";
+		const value = url.trim();
+		if (/^https?:\/\//i.test(value) || value.startsWith("/")) return value;
+		return "";
+	}
+
+	function buildAnswerExtras(extras) {
+		const wrap = document.createElement("div");
+		wrap.className = "kaf-answer-extras";
+
+		const metaParts = [];
+		const method = methodLabel(extras);
+		if (method) metaParts.push("Метод: " + escapeHtml(method));
+		if (!extras.fallback && extras.model) {
+			metaParts.push("Модель: " + escapeHtml(String(extras.model)));
+		}
+		if (typeof extras.latency === "number" && extras.latency > 0) {
+			metaParts.push("час відповіді: " + extras.latency.toFixed(1) + " с");
+		}
+		if (metaParts.length) {
+			const meta = document.createElement("div");
+			meta.className = "kaf-answer-meta";
+			meta.innerHTML = metaParts.join(" · ");
+			wrap.appendChild(meta);
+		}
+
+		const sources = Array.isArray(extras.sources) ? extras.sources : [];
+		if (sources.length) {
+			const block = document.createElement("div");
+			block.className = "kaf-sources";
+
+			const title = document.createElement("div");
+			title.className = "kaf-sources-title";
+			title.textContent = "Джерела:";
+			block.appendChild(title);
+
+			const list = document.createElement("ol");
+			sources.forEach((source) => {
+				const item = document.createElement("li");
+				const label = escapeHtml(
+					(source && (source.title || source.source_id)) || "Джерело"
+				);
+				const url = safeSourceUrl(source && source.url);
+				if (url) {
+					item.innerHTML =
+						'<a href="' +
+						escapeHtml(url) +
+						'" target="_blank" rel="noopener">' +
+						label +
+						"</a>";
+				} else {
+					item.innerHTML = label;
+				}
+				if (source && typeof source.score === "number") {
+					const score = document.createElement("span");
+					score.className = "kaf-source-score";
+					score.textContent = "RRF " + source.score.toFixed(3);
+					item.appendChild(score);
+				}
+				list.appendChild(item);
+			});
+			block.appendChild(list);
+			wrap.appendChild(block);
+		}
+
+		return wrap;
+	}
+
+	function appendMessage(msg, role, extras) {
 		const el = document.createElement("div");
 		el.className = "kaf-msg " + (role === "user" ? "kaf-user" : "kaf-bot");
 		el.setAttribute("data-role", role);
 		el.innerHTML = textToHtmlWithBreaks(msg);
+
+		if (role === "bot" && extras) {
+			el.appendChild(buildAnswerExtras(extras));
+		}
 
 		if (role === "bot") {
 			const tools = document.createElement("div");
@@ -153,7 +238,7 @@
 
 	let history = loadHistory();
 	if (history && history.length) {
-		history.forEach(m => appendMessage(m.text, m.role));
+		history.forEach(m => appendMessage(m.text, m.role, m.extras));
 	}
 
 	function showWelcomeIfNeeded() {
@@ -251,9 +336,16 @@
 
 			const json = await res.json();
 			const answer = json.answer || "Відповідь не знайдена.";
+			const extras = {
+				fallback: !!json.fallback,
+				retrieval_method: json.retrieval_method || "",
+				model: json.model || "",
+				latency: typeof json.latency === "number" ? json.latency : null,
+				sources: Array.isArray(json.sources) ? json.sources : []
+			};
 
-			appendMessage(answer, "bot");
-			history.push({ role: "bot", text: answer });
+			appendMessage(answer, "bot", extras);
+			history.push({ role: "bot", text: answer, extras: extras });
 			saveHistory(history);
 		} catch (err) {
 			const botPlaceholders2 = Array.from(out.querySelectorAll(".kaf-msg.kaf-bot"));
